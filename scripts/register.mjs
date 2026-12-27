@@ -4,6 +4,7 @@
 //   node scripts/register.mjs pending                  list commitments waiting for approval
 //   node scripts/register.mjs approve <N> [commitment] approve one (or all pending) with N coupons/week, set_root
 //   node scripts/register.mjs reregister <N> <commitment>  lost phone: new commitment, valid from next week
+//   node scripts/register.mjs sync                     push the file's root to the contract again
 // shortcut: one JSON file shared with the relayer on the same machine; a real registry needs a database.
 import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
@@ -18,11 +19,29 @@ export const currentPeriod = () => Math.floor((Date.now() / 1000 - demo.periodOr
 const load = () => (existsSync(REGISTRY) ? JSON.parse(readFileSync(REGISTRY, 'utf8')) : { leaves: [], households: {}, pending: [] })
 const randomField = () => BigInt('0x' + randomBytes(31).toString('hex')) // < 2^248 < r
 
+function setRootOnChain(root) {
+  const args = ['contract', 'invoke', '--id', demo.consortium, '--source', 'adil-registrar', '--network', 'testnet', '--send=yes', '--', 'set_root', '--root', root]
+  for (let attempt = 1; ; attempt++) {
+    try {
+      execFileSync('stellar', args, { stdio: ['ignore', 'ignore', 'pipe'] })
+      return
+    } catch (err) {
+      if (attempt === 5) throw new Error(`set_root failed after 5 attempts: ${String(err.stderr ?? err).slice(0, 300)}`)
+      console.log(`set_root attempt ${attempt} failed (testnet RPC busy?), retrying…`)
+      execFileSync('sleep', [String(attempt * 3)])
+    }
+  }
+}
+
+// Chain first, file second: phones read the file, so it must never show a root the contract doesn't have.
 async function publish(registry) {
   const tree = await buildTree(registry.leaves.map(BigInt))
   registry.root = tree.root.toString()
+  setRootOnChain(registry.root)
+  // Keep commitments phones sent (via the relayer) while set_root was running.
+  const fresh = load().pending.filter((c) => !registry.households[c] && !registry.pending.includes(c))
+  registry.pending.push(...fresh)
   writeFileSync(REGISTRY, JSON.stringify(registry, null, 1) + '\n')
-  execFileSync('stellar', ['contract', 'invoke', '--id', demo.consortium, '--source', 'adil-registrar', '--network', 'testnet', '--send=yes', '--', 'set_root', '--root', registry.root], { stdio: ['ignore', 'ignore', 'inherit'] })
   console.log(`${registry.leaves.length} households, root ${registry.root.slice(0, 12)}… set on chain`)
 }
 
@@ -60,8 +79,10 @@ if (cmd === 'seed') {
   // Report rule: a new registration only counts from the next week, so the same week can't be spent twice.
   await approve(registry, a2, Number(a1), currentPeriod() + 1)
   await publish(registry)
+} else if (cmd === 'sync') {
+  await publish(registry)
 } else {
-  console.log('usage: register.mjs seed <n> | pending | approve <N> [commitment] | reregister <N> <commitment>')
+  console.log('usage: register.mjs seed <n> | pending | approve <N> [commitment] | reregister <N> <commitment> | sync')
   process.exit(1)
 }
 process.exit(0)
