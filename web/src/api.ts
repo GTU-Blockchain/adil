@@ -5,6 +5,7 @@ export const EXPLORER = 'https://stellar.expert/explorer/testnet/tx/'
 
 export type DemoConfig = {
   consortium: string
+  token: string
   couponValue: string
   decimals: number
   category: number
@@ -15,7 +16,8 @@ export type DemoConfig = {
   merchants: Record<string, { name: string; address: string }>
 }
 export type Registration = { status: 'unknown' | 'pending' } | { status: 'approved'; N: number; activeFrom: number }
-export type Payment = { txHash: string; ledger: number; at: string; count: number; amount: string }
+export type Payment = { txHash: string; ledger: number; at: string; merchantId: number; count: number; amount: string }
+export type OrgFunds = { address: string; balance: string; allowance: string }
 
 export class ApiError extends Error {
   readonly code: string
@@ -42,8 +44,11 @@ export const api = {
   registry: () => call<{ root: string | null; leaves: string[] }>('/registry'),
   register: (commitment: string) => call<Registration>('/registrations', { commitment }),
   registration: (commitment: string) => call<Registration>(`/registrations/${commitment}`),
-  payments: (merchantId: number) => call<{ payments: Payment[] }>(`/payments/${merchantId}`),
-  redeem: (body: { proof: unknown; publicSignals: string[] }) => call<{ txHash: string; amount: string }>('/redeem', body),
+  payments: (merchantId?: number) => call<{ payments: Payment[] }>(merchantId === undefined ? '/payments' : `/payments/${merchantId}`),
+  orgs: () => call<{ orgs: OrgFunds[]; households: number }>('/orgs'),
+  // 202 { status: 'pending' }: sent, but not confirmed within ~30 s.
+  redeem: (body: { proof: unknown; publicSignals: string[] }) =>
+    call<{ txHash: string; amount?: string; status?: 'pending' }>('/redeem', body),
 }
 
 export const currentPeriod = (c: DemoConfig) => Math.floor((Date.now() / 1000 - c.periodOrigin) / c.periodSecs)

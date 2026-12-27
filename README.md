@@ -29,7 +29,7 @@ The chain sees that coupons were used and which market was paid, not which house
 | Fifth coupon of four | no proof can be made |
 | Same proof sent again | rejected by the contract (`NullifierUsed`), no money moves |
 
-The transactions are sent by our relayer, so the household's account never appears. Demo video: _link_.
+The transactions are sent by our relayer, so the household's account never appears. A `redeem` uses ~32M CPU instructions for any coupon count; the fee is about 0.036 XLM per coupon, almost all of it rent for storing the spent coupons ([measured](docs/TECHNICAL.md#cost-of-redeem-measured-on-testnet-27-dec)). Demo video: _link_.
 
 ## Run it
 
@@ -44,7 +44,7 @@ npm --prefix web run dev -- --host   # HTTPS (self-signed: accept the warning on
 node scripts/smoke-testnet.mjs   # the whole story against the relayer, as a phone
 ```
 
-Market screen: `https://<laptop-ip>:5173/#market?m=1`. Phone: `https://<laptop-ip>:5173/#phone`. Approve a phone's registration: `node scripts/register.mjs approve 4`.
+Market screen: `https://<laptop-ip>:5173/#market?m=1`. Organizations' panel: `https://<laptop-ip>:5173/#panel`. Phone: `https://<laptop-ip>:5173/#phone`. Approve a phone's registration: `node scripts/register.mjs approve 4`.
 
 ## Architecture
 
@@ -53,7 +53,7 @@ Market screen: `https://<laptop-ip>:5173/#market?m=1`. Phone: `https://<laptop-i
 | [`circuits/`](circuits/) | Circom circuit (Groth16, BN254): membership, coupon limit, nullifiers, market binding. 4,659 constraints, proved in 3.2 s in a phone browser |
 | [`contracts/`](contracts/) | Soroban: BN254 Groth16 verifier and the Consortium contract (`redeem`, split `transfer_from`) |
 | [`relayer/`](relayer/) | Node + Hono: submits `redeem` and pays the fee, serves the registry and market payments |
-| [`web/`](web/) | React + Vite: phone screen (proof made in the browser) and market screen |
+| [`web/`](web/) | React + Vite: phone screen (proof made in the browser, passkey confirmation), market screen, organizations' panel |
 | [`scripts/`](scripts/) | Demo setup, registration center, testnet smoke test |
 | [`docs/`](docs/) | [Technical design](docs/TECHNICAL.md), [relayer API](docs/relayer-api.md) |
 

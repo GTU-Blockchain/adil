@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { type DemoConfig, api } from './api'
 import { Market } from './Market'
+import { Panel } from './Panel'
 import { Phone } from './Phone'
 
-// Routes: #phone, #pay?m=<merchant>&c=<coupons> (opened from the market QR), #market?m=<merchant>
+// Routes: #panel, #phone, #pay?m=<merchant>&c=<coupons> (opened from the market QR), #market?m=<merchant>
 function parseHash() {
   const [route, query = ''] = location.hash.slice(1).split('?')
   const q = new URLSearchParams(query)
@@ -43,6 +44,7 @@ function Route({ config, route, m, c }: { config: DemoConfig; route: string; m?:
   const validCount = c !== undefined && Number.isInteger(c) && c >= 1 && c <= 5 ? c : undefined
   if (route === 'pay' || route === 'phone') return <Phone config={config} merchantId={m} count={validCount} />
   if (route === 'market' && m !== undefined) return <Market config={config} merchantId={m} />
+  if (route === 'panel') return <Panel config={config} />
   return (
     <section className="card">
       <h2>Who is using this screen?</h2>
@@ -54,6 +56,9 @@ function Route({ config, route, m, c }: { config: DemoConfig; route: string; m?:
           Market: {mk.name}
         </a>
       ))}
+      <a className="button secondary" href="#panel">
+        The organizations (panel)
+      </a>
     </section>
   )
 }

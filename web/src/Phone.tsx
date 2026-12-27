@@ -8,7 +8,7 @@ const zk = () => import('./zk')
 type Step =
   | { kind: 'idle' }
   | { kind: 'working'; label: string }
-  | { kind: 'paid'; txHash: string; amount: string; ms: number }
+  | { kind: 'paid'; txHash: string; amount: string; ms: number; pending?: boolean }
   | { kind: 'error'; message: string }
 
 const MESSAGES: Record<string, string> = {
@@ -74,9 +74,10 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
       const withLast = { ...h, last: { proof, publicSignals } }
       update(withLast)
       try {
-        const { txHash, amount } = await api.redeem({ proof, publicSignals })
+        const r = await api.redeem({ proof, publicSignals })
         update({ ...withLast, used: { ...h.used, [period]: [...(h.used[period] ?? []), ...ks] } })
-        setStep({ kind: 'paid', txHash, amount, ms })
+        const amount = r.amount ?? String(BigInt(config.couponValue) * BigInt(ks.length))
+        setStep({ kind: 'paid', txHash: r.txHash, amount, ms, pending: r.status === 'pending' })
       } catch (e) {
         if (e instanceof ApiError && e.code === 'NULLIFIER_USED') {
           update({ ...withLast, used: { ...h.used, [period]: [...(h.used[period] ?? []), ...ks] } })
@@ -163,7 +164,10 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
       {step.kind === 'paid' ? (
         <section className="card">
           <h2>{market?.name ?? 'Paid'}</h2>
-          <p className="big ok">Paid {usdc(step.amount, config.decimals)}</p>
+          <p className="big ok">
+            {step.pending ? 'Sent' : 'Paid'} {usdc(step.amount, config.decimals)}
+          </p>
+          {step.pending && <p className="muted">The network is slow to confirm. Check the explorer in a minute.</p>}
           <ul className="split">
             {split(config, BigInt(step.amount)).map((s) => (
               <li key={s.name}>

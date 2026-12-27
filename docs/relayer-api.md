@@ -10,6 +10,9 @@ Base URL (local): `http://localhost:8787`
 
 ## `POST /redeem`
 
+`202 { "status": "pending", "txHash", "code": "PENDING" }`: sent, but not confirmed within ~30 s. It may still land; don't resend (it would be `NULLIFIER_USED`), check the explorer.
+
+
 Submits a Consortium `redeem` tx for the household and pays the fee.
 
 Request:
@@ -69,6 +72,14 @@ Public demo config written by `scripts/setup-demo.sh` (`scripts/data/demo.json`)
 ## `GET /registrations/:commitment`
 
 `200 { "status": "unknown" }`, `{ "status": "pending" }` or `{ "status": "approved", "N": 4, "activeFrom": 2973 }`.
+
+## `GET /payments`
+
+All markets' payments, same shape as below; each item also has `merchantId`. For the panel.
+
+## `GET /orgs`
+
+`200 { "orgs": [{ "address", "balance", "allowance" }], "households": 27 }`. Each organization's token balance and what the Consortium may still pull (`allowance`), read by simulation. `502 NETWORK` if the RPC fails.
 
 ## `GET /payments/:merchantId`
 

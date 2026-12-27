@@ -9,6 +9,7 @@ const createApp = (deps: Partial<Deps>) =>
   create({
     redeem: vi.fn(),
     payments: vi.fn().mockResolvedValue([]),
+    funds: vi.fn().mockResolvedValue([]),
     registry: makeRegistry(join(mkdtempSync(join(tmpdir(), 'evenhand-')), 'registry.json')),
     demoConfig: () => ({ consortium: 'C...' }),
     ...deps,
@@ -145,4 +146,32 @@ describe('GET /payments/:merchantId', () => {
     expect((await createApp({}).request('/payments/abc')).status).toBe(400)
     expect((await createApp({}).request('/payments/-1')).status).toBe(400)
   })
+})
+
+describe('panel', () => {
+  test('GET /payments returns all markets', async () => {
+    const payments = vi.fn().mockResolvedValue([])
+    expect((await createApp({ payments }).request('/payments')).status).toBe(200)
+    expect(payments).toHaveBeenCalledWith()
+  })
+
+  test('GET /orgs returns funds for the config orgs and the household count', async () => {
+    const funds = vi.fn().mockResolvedValue([{ address: 'GA', balance: '1', allowance: '2' }])
+    const res = await createApp({ funds, demoConfig: () => ({ token: 'CT', orgs: [{ address: 'GA' }] }) }).request('/orgs')
+    expect(await res.json()).toEqual({ orgs: [{ address: 'GA', balance: '1', allowance: '2' }], households: 0 })
+    expect(funds).toHaveBeenCalledWith(['GA'], 'CT')
+  })
+
+  test('GET /orgs maps network failure to 502', async () => {
+    const funds = vi.fn().mockRejectedValue(new Error('down'))
+    const res = await createApp({ funds, demoConfig: () => ({ token: 'CT', orgs: [] }) }).request('/orgs')
+    expect(res.status).toBe(502)
+  })
+})
+
+test('POST /redeem: slow confirmation is 202 pending with the tx hash', async () => {
+  const redeem = vi.fn().mockRejectedValue(new RedeemError('PENDING', 'slow', 'abc'))
+  const res = await post(createApp({ redeem }), body)
+  expect(res.status).toBe(202)
+  expect(await res.json()).toMatchObject({ status: 'pending', txHash: 'abc', code: 'PENDING' })
 })
