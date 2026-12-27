@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { wasm as wasmTester } from 'circom_tester'
-import { buildTree, couponInput, leafHash, nullifierHash } from '../js/adil.mjs'
+import { buildTree, commitmentHash, couponInput, leafHash, nullifierHash } from '../js/adil.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const P = 21888242871839275222246405745257275088548364400416034343698204186575808495617n
@@ -24,8 +24,8 @@ async function rejects(inp) {
 before(async () => {
   circuit = await wasmTester(path.join(here, '../src/main.circom'))
   const leaves = []
-  for (let i = 0; i < 30; i++) leaves.push(await leafHash(1000n + BigInt(i), 3, 90))
-  leaves[7] = await leafHash(ayse.secret, ayse.N, ayse.activeFrom)
+  for (let i = 0; i < 30; i++) leaves.push(await leafHash(await commitmentHash(1000n + BigInt(i)), 3, 90))
+  leaves[7] = await leafHash(await commitmentHash(ayse.secret), ayse.N, ayse.activeFrom)
   tree = await buildTree(leaves)
 })
 
@@ -41,7 +41,7 @@ describe('valid spends', () => {
   })
 
   test('5 coupons when N = 5', async () => {
-    const t = await buildTree([await leafHash(9n, 5, 100)])
+    const t = await buildTree([await leafHash(await commitmentHash(9n), 5, 100)])
     const inp = await couponInput({ secret: 9n, N: 5, activeFrom: 100, tree: t, index: 0, ...ctx, ks: [0, 1, 2, 3, 4] })
     await circuit.checkConstraints(await circuit.calculateWitness(inp, true))
   })
@@ -109,6 +109,14 @@ describe('rejected', () => {
   test('wrong root (not registered)', async () => {
     const inp = await input()
     inp.root = '1'
+    await rejects(inp)
+  })
+
+  test('N higher than the registration center set (household claims 5, registered 4)', async () => {
+    const inp = await input({ ks: [3] })
+    inp.N = '5'
+    inp.k[0] = '4'
+    inp.nullifier[0] = (await nullifierHash(ayse.secret, ctx.category, ctx.period, 4)).toString()
     await rejects(inp)
   })
 

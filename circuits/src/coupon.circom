@@ -70,9 +70,12 @@ template Coupon(DEPTH, MAX) {
         kBits[i].in <== k[i];
     }
 
-    // Registration: leaf is in the tree.
+    // Registration: leaf = Poseidon(commitment, N, activeFrom) is in the tree. The phone hands over only
+    // commitment = Poseidon(secret); the registration center computes the leaf with the N it decides.
+    component commitment = Poseidon(1);
+    commitment.inputs[0] <== secret;
     component leaf = Poseidon(3);
-    leaf.inputs[0] <== secret;
+    leaf.inputs[0] <== commitment.out;
     leaf.inputs[1] <== N;
     leaf.inputs[2] <== activeFrom;
     component tree = MerkleRoot(DEPTH);
