@@ -6,7 +6,7 @@ Soroban workspace (Rust, soroban-sdk 30). Design: [`../docs/TECHNICAL.md`](../do
 - `consortium/`: roots, market table, `redeem`, split `transfer_from` (not built yet)
 
 ```bash
-cargo test                 # includes a real snarkjs (circom, BN254) proof: verifier/tests/circom.rs
+cargo test                 # includes the real Adil proof: verifier/tests/adil.rs
 stellar contract build
 ```
 
@@ -21,4 +21,5 @@ Regenerate the circom fixture: `cd verifier/tests/data/circom/auxiliary && ./gen
 | What | Value |
 | --- | --- |
 | Verifier (format check deploy) | `CBDQJFHVXVOQBXZ3N2BYFSRYK2WWIJRVF3L4QP7L2EFBSQR4I6K2JUKJ` |
-| circom proof verified (`true`) | [8b4261af…](https://stellar.expert/explorer/testnet/tx/8b4261afb03e352e85761a9931397354764ebd13f46593fd77b65558d15a8342) |
+| `a*b=c` format check verified (`true`) | [8b4261af…](https://stellar.expert/explorer/testnet/tx/8b4261afb03e352e85761a9931397354764ebd13f46593fd77b65558d15a8342) |
+| Real Adil proof (Ayşe, 3 coupons) verified (`true`) | [03345826…](https://stellar.expert/explorer/testnet/tx/033458264d7f55421c5a84a91007942c0d0f912cdad1d75fb3a09d43589efc1a) |
