@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { wasm as wasmTester } from 'circom_tester'
-import { buildTree, couponInput, leafHash } from '../js/adil.mjs'
+import { buildTree, couponInput, leafHash, nullifierHash } from '../js/adil.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const P = 21888242871839275222246405745257275088548364400416034343698204186575808495617n
@@ -53,9 +53,20 @@ describe('valid spends', () => {
   })
 })
 
+describe('couponInput guards (phone gets a clear error)', () => {
+  for (const [name, ks] of [['none', []], ['six', [0, 1, 2, 3, 4, 5]], ['>= N', [4]], ['unsorted', [2, 1]], ['duplicate', [1, 1]], ['negative', [-1]]]) {
+    test(name, async () => {
+      await assert.rejects(input({ ks }))
+    })
+  }
+})
+
 describe('rejected', () => {
   test('coupon index >= N (the fifth coupon of four)', async () => {
-    await rejects(await input({ ks: [4] }))
+    const inp = await input({ ks: [3] })
+    inp.k[0] = '4'
+    inp.nullifier[0] = (await nullifierHash(ayse.secret, ctx.category, ctx.period, 4)).toString()
+    await rejects(inp)
   })
 
   test('same coupon twice in one proof', async () => {
@@ -66,7 +77,10 @@ describe('rejected', () => {
   })
 
   test('coupons out of order', async () => {
-    await rejects(await input({ ks: [2, 1] }))
+    const inp = await input({ ks: [1, 2] })
+    ;[inp.k[0], inp.k[1]] = [inp.k[1], inp.k[0]]
+    ;[inp.nullifier[0], inp.nullifier[1]] = [inp.nullifier[1], inp.nullifier[0]]
+    await rejects(inp)
   })
 
   test('k wrapped around the field', async () => {

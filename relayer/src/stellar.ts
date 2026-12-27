@@ -52,7 +52,7 @@ export function makeRedeem(config: Config): Redeem {
   const keypair = Keypair.fromSecret(config.RELAYER_SECRET_KEY)
   const contract = new Contract(config.CONSORTIUM_CONTRACT_ID)
 
-  return async (body) => {
+  const submit: Redeem = async (body) => {
     const account = await server.getAccount(keypair.publicKey())
     const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: config.networkPassphrase })
       .addOperation(contract.call('redeem', proofScVal(body.proof), signalsScVal(body.publicSignals)))
@@ -74,5 +74,17 @@ export function makeRedeem(config: Config): Redeem {
     }
     const amount = result.returnValue ? String(scValToNative(result.returnValue)) : '0'
     return { txHash: sent.hash, amount }
+  }
+  // One submission at a time: concurrent txs from one account would reuse a sequence number.
+  return serialize(submit)
+}
+
+// shortcut: a single in-process queue, fine for one relayer instance; use channel accounts to scale.
+export function serialize<A, R>(fn: (arg: A) => Promise<R>): (arg: A) => Promise<R> {
+  let queue: Promise<unknown> = Promise.resolve()
+  return (arg) => {
+    const run = queue.then(() => fn(arg))
+    queue = run.catch(() => {})
+    return run
   }
 }

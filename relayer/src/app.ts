@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
 import { RedeemBody } from './proof.js'
 import { type Redeem, RedeemError } from './stellar.js'
@@ -9,7 +10,8 @@ export function createApp({ redeem, corsOrigin = '*' }: { redeem: Redeem; corsOr
   app.use('*', cors({ origin: corsOrigin }))
   app.get('/health', (c) => c.json({ ok: true }))
 
-  app.post('/redeem', async (c) => {
+  // A snarkjs proof + 11 signals is ~2 KB.
+  app.post('/redeem', bodyLimit({ maxSize: 16 * 1024 }), async (c) => {
     const parsed = RedeemBody.safeParse(await c.req.json().catch(() => null))
     if (!parsed.success) return c.json({ error: 'invalid proof or publicSignals', code: 'BAD_INPUT' }, 400)
     try {

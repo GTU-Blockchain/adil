@@ -32,7 +32,8 @@ docs/       TECHNICAL.md, TEAM.md, TODO.md, relayer-api.md
 
 ## Invariant rules
 
-- `redeem` does all ten checks in `docs/TECHNICAL.md` itself, in that order. Never trust an amount, period or market address from the caller.
+- `redeem` does all checks in `docs/TECHNICAL.md` itself, in that order. Never trust an amount, period or market address from the caller.
+- Public inputs must be `< r` before anything uses them: `Bn254Fr` silently reduces mod r (aliasing = double spend).
 - Nullifiers live in **persistent** storage, never temporary.
 - No update function for split or coupon value.
 - Circuit public input order is fixed; changing it means changing the contract, relayer and web in the same PR.
@@ -44,7 +45,8 @@ docs/       TECHNICAL.md, TEAM.md, TODO.md, relayer-api.md
 - Root: `npm run install:all` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run test:contracts`
 - Relayer: `cd relayer && npm run dev` (port 8787) · `npm test`
 - Web: `cd web && npm run dev` · `npm run build`
-- Contracts: `cd contracts && cargo test` · `stellar contract build`
+- Circuits: `cd circuits && npm test` (needs circom) · `npm run build` (new setup: invalidates old proofs) · `node scripts/fixture.mjs`
+- Contracts: `cd contracts && cargo test` · `stellar contract build` · testnet end to end: `./scripts/e2e-testnet.sh`
 - CI: `.github/workflows/ci.yml` (single required check `ci`)
 
 ## How we work
