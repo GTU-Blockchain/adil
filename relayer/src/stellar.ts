@@ -11,11 +11,13 @@ export type RedeemCode =
   | 'INVALID_PROOF'
   | 'PAYMENT_FAILED'
   | 'NETWORK'
+  | 'PENDING'
 
 export class RedeemError extends Error {
   constructor(
     readonly code: RedeemCode,
     message: string,
+    readonly txHash?: string,
   ) {
     super(message)
   }
@@ -69,6 +71,10 @@ export function makeRedeem(config: Config): Redeem {
     if (sent.status === 'ERROR') throw new RedeemError('NETWORK', 'transaction rejected by the network')
 
     const result = await server.pollTransaction(sent.hash, { attempts: 30 })
+    // Sent but not seen in ~30 s: it may still land, so don't report a failure the market won't see.
+    if (result.status === rpc.Api.GetTransactionStatus.NOT_FOUND) {
+      throw new RedeemError('PENDING', 'sent, confirmation is slow', sent.hash)
+    }
     if (result.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
       throw new RedeemError('NETWORK', `transaction ${result.status}`)
     }
@@ -89,8 +95,8 @@ export function serialize<A, R>(fn: (arg: A) => Promise<R>): (arg: A) => Promise
   }
 }
 
-export type Payment = { txHash: string; ledger: number; at: string; count: number; amount: string }
-export type Payments = (merchantId: number) => Promise<Payment[]>
+export type Payment = { txHash: string; ledger: number; at: string; merchantId: number; count: number; amount: string }
+export type Payments = (merchantId?: number) => Promise<Payment[]>
 
 // Redeemed events for one market, newest first. Topics: ["redeemed", merchantId], data: { amount, count }.
 export function makePayments(config: Config): Payments {
@@ -103,7 +109,7 @@ export function makePayments(config: Config): Payments {
         {
           type: 'contract',
           contractIds: [config.CONSORTIUM_CONTRACT_ID],
-          topics: [[xdr.ScVal.scvSymbol('redeemed').toXDR('base64'), nativeToScVal(merchantId, { type: 'u32' }).toXDR('base64')]],
+          topics: [[xdr.ScVal.scvSymbol('redeemed').toXDR('base64'), merchantId === undefined ? '*' : nativeToScVal(merchantId, { type: 'u32' }).toXDR('base64')]],
         },
       ],
       limit: 100,
@@ -111,8 +117,36 @@ export function makePayments(config: Config): Payments {
     return res.events
       .map((e) => {
         const v = scValToNative(e.value) as { amount: bigint; count: number }
-        return { txHash: e.txHash, ledger: e.ledger, at: e.ledgerClosedAt, count: Number(v.count), amount: String(v.amount) }
+        const merchant = Number(scValToNative(e.topic[1]!))
+        return { txHash: e.txHash, ledger: e.ledger, at: e.ledgerClosedAt, merchantId: merchant, count: Number(v.count), amount: String(v.amount) }
       })
       .reverse()
   }
+}
+
+export type OrgFunds = { address: string; balance: string; allowance: string }
+export type Funds = (orgs: string[], token: string) => Promise<OrgFunds[]>
+
+// Each organization's token balance and what the Consortium may still pull (read-only simulations, no fee).
+export function makeFunds(config: Config): Funds {
+  const server = new rpc.Server(config.STELLAR_RPC_URL)
+  const source = Keypair.fromSecret(config.RELAYER_SECRET_KEY).publicKey()
+  const read = async (token: string, fn: string, args: xdr.ScVal[]) => {
+    const tx = new TransactionBuilder(await server.getAccount(source), { fee: BASE_FEE, networkPassphrase: config.networkPassphrase })
+      .addOperation(new Contract(token).call(fn, ...args))
+      .setTimeout(30)
+      .build()
+    const sim = await server.simulateTransaction(tx)
+    if (rpc.Api.isSimulationError(sim) || !sim.result) throw new Error(`${fn} failed`)
+    return String(scValToNative(sim.result.retval))
+  }
+  const addr = (a: string) => nativeToScVal(a, { type: 'address' })
+  return (orgs, token) =>
+    Promise.all(
+      orgs.map(async (address) => ({
+        address,
+        balance: await read(token, 'balance', [addr(address)]),
+        allowance: await read(token, 'allowance', [addr(address), addr(config.CONSORTIUM_CONTRACT_ID)]),
+      })),
+    )
 }

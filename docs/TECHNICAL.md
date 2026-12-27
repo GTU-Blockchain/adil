@@ -64,6 +64,7 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 - Two screens: household phone (`/#phone`) and market (`/#market`).
 - The household secret is generated randomly on the phone, not derived from a passkey. No backup: if the phone is lost, the household registers again; the new registration is valid from the next week (`activeFrom`).
 - Proofs are made in the browser with snarkjs: 3.2 s on an Android phone.
+- **Panel (stage B, built):** `#panel` shows each organization's balance, remaining allowance and share paid, the household count, and every payment with market and split (`/orgs`, `/payments`). Never the household.
 - **Passkey (stage B, built):** optional, offered after approval. When on, every payment needs a WebAuthn user-verification (fingerprint, face or screen lock) before the proof is made. Local gate only; the secret is not derived from it. Needs HTTPS, so the dev server uses a self-signed cert and proxies the relayer at `/api`.
 
 ## Scope order
@@ -81,3 +82,14 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 - **BLS12-381 is the last resort:** circomlib's Poseidon constants are for BN254, so switching is extra work.
 - **If we switch to Noir:** use the Nethermind UltraHonk verifier in ZK mode (`bb prove -t evm`). The default mode doesn't hide private inputs.
 - **If the allowance flow breaks:** organizations deposit their share into the contract upfront.
+
+## Cost of `redeem` (measured on testnet, 27 Dec)
+
+| | 1 coupon | 3 coupons |
+| --- | --- | --- |
+| Tx | [7e9f8da4…](https://stellar.expert/explorer/testnet/tx/7e9f8da4baf2c6c95b21393d5c1d240c6cbdf6c5fe23dc1b0c2338b32c21e51b) | [f4adebd0…](https://stellar.expert/explorer/testnet/tx/f4adebd0bb3d7a6c028c710ec440e5dd754bd974cea444a91094686ae9124e6d) |
+| CPU instructions | 32.2M | 32.4M |
+| Fee charged | 0.036 XLM | 0.103 XLM |
+| of which rent | 0.033 XLM | 0.100 XLM |
+
+The proof check costs the same for any coupon count (one `g1_msm`, one pairing). Almost all of the fee is rent for keeping each nullifier in persistent storage at the maximum TTL, about 0.033 XLM per coupon. The relayer pays it. Shorter nullifier TTL (a few weeks past the period) would cut this; we keep max TTL because an expired nullifier could be spent again.

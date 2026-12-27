@@ -25,7 +25,7 @@ Split: [`TEAM.md`](./TEAM.md). Uğur = circuit + contracts, Nazan = relayer + we
 - [x] **Uğur** Registration: phone sends `Poseidon(secret)`, center approves with N (`scripts/register.mjs`), 25 fake households, root on chain
 - [x] **Uğur** Phone screen: market QR is a link the camera opens; proof on the phone, send, result, demo tools
 - [x] **Uğur** Market screen: QR with `merchantId` + coupons, incoming payments with the 60/40 split
-- [ ] Stage B starts only if Stage A works on the evening of 28 Dec
+- [x] Stage B: passkey confirmation and organizations' panel (built 27 Dec)
 
 ## 29 Dec
 

@@ -4,18 +4,19 @@ import { cors } from 'hono/cors'
 import { z } from 'zod'
 import { RedeemBody } from './proof.js'
 import { FieldString, type Registry } from './registry.js'
-import { type Payments, type Redeem, RedeemError } from './stellar.js'
+import { type Funds, type Payments, type Redeem, RedeemError } from './stellar.js'
 
 export type Deps = {
   redeem: Redeem
   registry: Registry
   payments: Payments
+  funds: Funds
   demoConfig: () => unknown
   corsOrigin?: string
 }
 
 // Routes live here so tests can call them without a network. API contract: docs/relayer-api.md
-export function createApp({ redeem, registry, payments, demoConfig, corsOrigin = '*' }: Deps) {
+export function createApp({ redeem, registry, payments, funds, demoConfig, corsOrigin = '*' }: Deps) {
   const app = new Hono()
   app.use('*', cors({ origin: corsOrigin }))
   app.use('*', bodyLimit({ maxSize: 16 * 1024 })) // a snarkjs proof + 11 signals is ~2 KB
@@ -39,6 +40,26 @@ export function createApp({ redeem, registry, payments, demoConfig, corsOrigin =
     return c.json(registry.status(parsed.data))
   })
 
+  app.get('/payments', async (c) => {
+    try {
+      return c.json({ payments: await payments() })
+    } catch (err) {
+      console.error('payments failed', err)
+      return c.json({ error: 'could not reach the network, try again', code: 'NETWORK' }, 502)
+    }
+  })
+
+  // Panel: each organization's balance and remaining allowance, and the number of registered households.
+  app.get('/orgs', async (c) => {
+    const cfg = demoConfig() as { token: string; orgs: { address: string }[] }
+    try {
+      return c.json({ orgs: await funds(cfg.orgs.map((o) => o.address), cfg.token), households: registry.tree().leaves.length })
+    } catch (err) {
+      console.error('orgs failed', err)
+      return c.json({ error: 'could not reach the network, try again', code: 'NETWORK' }, 502)
+    }
+  })
+
   app.get('/payments/:merchantId', async (c) => {
     const id = z.coerce.number().int().min(0).max(0xffffffff).safeParse(c.req.param('merchantId'))
     if (!id.success) return c.json({ error: 'invalid merchant id', code: 'BAD_INPUT' }, 400)
@@ -56,6 +77,9 @@ export function createApp({ redeem, registry, payments, demoConfig, corsOrigin =
     try {
       return c.json(await redeem(parsed.data))
     } catch (err) {
+      if (err instanceof RedeemError && err.code === 'PENDING') {
+        return c.json({ status: 'pending', txHash: err.txHash, error: err.message, code: err.code }, 202)
+      }
       if (err instanceof RedeemError && err.code !== 'NETWORK') {
         return c.json({ error: err.message, code: err.code }, 400)
       }

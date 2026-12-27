@@ -4,12 +4,13 @@ import { serve } from '@hono/node-server'
 import { createApp } from './app.js'
 import { loadConfig } from './config.js'
 import { makeRegistry } from './registry.js'
-import { makePayments, makeRedeem } from './stellar.js'
+import { makeFunds, makePayments, makeRedeem } from './stellar.js'
 
 const config = loadConfig()
 const app = createApp({
   redeem: makeRedeem(config),
   payments: makePayments(config),
+  funds: makeFunds(config),
   registry: makeRegistry(config.REGISTRY_PATH),
   // Re-read on each request so scripts/setup-demo.sh can redeploy without restarting the relayer.
   demoConfig: () => JSON.parse(readFileSync(config.DEMO_CONFIG_PATH, 'utf8')),
