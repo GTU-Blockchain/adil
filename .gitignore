@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Stellar / Soroban identities and keys
+.stellar/
+*.secret
+
+# Rust build output
+target/
+
+# Circuit build output (r1cs, wasm, zkey, ptau). Commit only what the web app or tests need, on purpose.
+circuits/build/
+*.ptau
+
+# Web / Node build output
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.*
+
+# OS
+.DS_Store

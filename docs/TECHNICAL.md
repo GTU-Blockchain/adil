@@ -1,0 +1,76 @@
+# Adil: technical design
+
+Source of truth for the design. If you decide an `[Open]` item, update this file in the same PR.
+
+## Flow
+
+1. **Agreement:** Two aid organizations agree on the coupon value (10 USDC), the split (60% / 40%) and the approved markets. Each gives the Consortium contract a capped SEP-41 `approve` allowance. The money stays in their own accounts.
+2. **Registration:** The registration center sets each household's weekly coupon count `N`. Only the Merkle root of the registration leaves goes on chain.
+3. **Spend:** The household scans the market's QR on their phone and confirms. One proof spends up to 5 coupons.
+4. **Split payment:** A 30 USDC purchase pays 18 USDC from organization 1 and 12 USDC from organization 2 to the market in one transaction. If either transfer fails, neither happens.
+5. **Limit:** Once the coupons run out, the phone can't make a valid proof. A coupon sent a second time is rejected by the contract.
+
+## Circuit (`circuits/`: Circom, Groth16, BN254)
+
+- **Private inputs:** `secret`, `N`, `activeFrom`, Merkle path, coupon indexes `k[0..4]`
+- **Public inputs (11):** `root`, `category`, `period`, `consortiumId`, `merchantId`, `count`, `nullifier[0..4]`
+- **Membership:** `leaf = Poseidon(secret, N, activeFrom)` is in the tree with root `root`. `period >= activeFrom`, so re-registering doesn't create a second allowance for the same week.
+- **Coupons:** every used `k` has `k < N` and `k[0] < k[1] < ...`. Range-check the values (bit bounds), otherwise the comparisons can be cheated.
+- **Nullifier:** `nullifier = Poseidon(secret, category, period, k)`. Unused slots are `0`.
+- **Binding:** `merchantId` and `consortiumId` go into a constraint, so a proof can't be replayed at another market.
+- **No `scope` / `actionHash`:** they would make the contract compute Poseidon. If its parameters didn't match circomlib, every proof would fail. Exposing the inputs directly removes that risk.
+
+## Contracts (`contracts/`: Rust, Soroban)
+
+### Verifier
+
+- Adapted from [`soroban-examples/groth16_verifier/contracts/bn254_verifier`](https://github.com/stellar/soroban-examples/tree/main/groth16_verifier). It uses the X-Ray host functions (`g1_mul`, `g1_add`, `pairing_check`).
+- The example uses soroban-sdk 28; we upgrade it to 30.
+- Its fixtures come from gnark. Convert snarkjs output (`proof.json`, `verification_key.json`) to that format. **Watch the G2 coordinate order (c0/c1).**
+- Replace the `g1_mul` + `g1_add` loop in `vk_x` with one `g1_msm` call (Yardstick, P26). Cheaper for 11 public inputs. If it doesn't make it, drop Yardstick from the README.
+
+### Consortium (single main contract)
+
+- Stores the set of valid registration roots. The registration center signs root changes. Revoking a registration invalidates old roots.
+- The split and coupon value change only with every organization's signature. There's no update function.
+- `redeem` does these checks itself, in this order:
+  1. `root` is in the valid root set.
+  2. `category` and `consortiumId` equal the contract's own values.
+  3. Computes `period` from the ledger timestamp and compares.
+  4. Looks up `merchantId` in the approved market table and takes the market address from there.
+  5. `1 <= count <= 5`. The first `count` nullifiers are non-zero and distinct; the rest are `0`.
+  6. None of the nullifiers was used before.
+  7. Verifies the proof.
+  8. Marks the nullifiers in **persistent** storage.
+  9. Computes the amount as `count × 10 USDC` itself.
+  10. Calls `transfer_from` once per organization. If one fails, the whole tx reverts.
+- **Nullifier storage is persistent.** In temporary storage an expired entry disappears and the coupon becomes spendable again. Required test: "a nullifier whose TTL was advanced is still rejected".
+- **Allowance:** SEP-41 `approve` has an expiration ledger. For the demo pick one that won't expire. In production allowances must be renewed periodically.
+
+## Relayer (`relayer/`: Node, TypeScript, Hono)
+
+- Submits the household's `redeem` tx from our own testnet account and pays the fee.
+- The secret key lives only on the server (`relayer/.env`), never in the repo.
+- API: [`relayer-api.md`](./relayer-api.md).
+
+## Web (`web/`: React, Vite)
+
+- Two screens: household phone (`/#phone`) and market (`/#market`).
+- The household secret is generated randomly on the phone, not derived from a passkey. No backup: if the phone is lost, the household registers again; the new registration is valid from the next week (`activeFrom`).
+- Proofs are made in the browser with snarkjs. Measure proving time on a real phone on day 1.
+
+## Scope order
+
+| Stage | Work | Rule |
+| --- | --- | --- |
+| A. Minimum | Registration by script, split payment with coupons, reuse rejected, phone and market screens | Don't start B before A works |
+| B. If time | 1) Passkey confirmation 2) Panel | In this order |
+| C. Roadmap | 2/3 signatures for the list, registration screen, TRY off-ramp, card support, random audit, CCTP, TRY index, Bell W-addresses | README only |
+
+## Fallbacks
+
+- **Checkpoint, 27 Dec evening:** a proof verified on testnet. If not, lower tree depth and coupon count (5 → 3) first.
+- **Format conversion stuck:** first make the verifier pass with the example's gnark fixture, then map snarkjs output to it.
+- **BLS12-381 is the last resort:** circomlib's Poseidon constants are for BN254, so switching is extra work.
+- **If we switch to Noir:** use the Nethermind UltraHonk verifier in ZK mode (`bb prove -t evm`). The default mode doesn't hide private inputs.
+- **If the allowance flow breaks:** organizations deposit their share into the contract upfront.

@@ -1,0 +1,26 @@
+name: Bug Report
+description: Something broken in the circuit, contracts, relayer, web or tooling
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: '**Never paste `.env` contents, secret keys (S...) or Stellar identity files.**'
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [circuits, contracts, relayer, web, CI / tooling, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (tx hash if on testnet)
+    validations:
+      required: true

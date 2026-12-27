@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  # One job named `ci`: it is the required check on main.
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: |
+            relayer/package-lock.json
+            web/package-lock.json
+
+      # --- relayer ---
+      - run: npm ci
+        working-directory: relayer
+      - run: npm run lint
+        working-directory: relayer
+      - run: npm run typecheck
+        working-directory: relayer
+      - run: npm test
+        working-directory: relayer
+
+      # --- web ---
+      - run: npm ci
+        working-directory: web
+      - run: npm run lint
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+
+      # --- contracts: runs once contracts/Cargo.toml exists ---
+      - if: hashFiles('contracts/Cargo.toml') != ''
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts
+      - if: hashFiles('contracts/Cargo.toml') != ''
+        run: cargo test
+        working-directory: contracts
+
+      # --- circuits: runs once circuits/package.json exists; its `test` script owns the circom setup ---
+      - if: hashFiles('circuits/package.json') != ''
+        run: npm ci && npm test
+        working-directory: circuits

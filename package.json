@@ -1,0 +1,15 @@
+{
+  "name": "adil",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adil monorepo (Circom circuit, Soroban contracts, Node relayer, React web)",
+  "scripts": {
+    "install:all": "npm --prefix relayer install && npm --prefix web install",
+    "dev:relayer": "npm --prefix relayer run dev",
+    "dev:web": "npm --prefix web run dev",
+    "typecheck": "npm --prefix relayer run typecheck && (cd web && npx tsc -b)",
+    "lint": "npm --prefix relayer run lint && npm --prefix web run lint",
+    "test": "npm --prefix relayer test",
+    "test:contracts": "cd contracts && cargo test"
+  }
+}

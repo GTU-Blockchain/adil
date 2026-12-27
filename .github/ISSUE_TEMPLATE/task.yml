@@ -1,0 +1,25 @@
+name: Task
+description: A work item from docs/TODO.md
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [circuits, contracts, relayer, web, scripts, submission]
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal & scope
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Behavior implemented
+        - [ ] Tests pass
+    validations:
+      required: true
