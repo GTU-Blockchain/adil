@@ -1,13 +1,25 @@
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, test, vi } from 'vitest'
-import { createApp } from '../src/app.js'
+import { type Deps, createApp as create } from '../src/app.js'
+import { makeRegistry } from '../src/registry.js'
+
+const createApp = (deps: Partial<Deps>) =>
+  create({
+    redeem: vi.fn(),
+    payments: vi.fn().mockResolvedValue([]),
+    registry: makeRegistry(join(mkdtempSync(join(tmpdir(), 'adil-')), 'registry.json')),
+    demoConfig: () => ({ consortium: 'C...' }),
+    ...deps,
+  })
 import { RedeemError, mapSimulationError, serialize } from '../src/stellar.js'
 
 const fixture = (f: string) => JSON.parse(readFileSync(new URL(`../../contracts/verifier/tests/data/adil/${f}`, import.meta.url), 'utf8'))
 const body = { proof: fixture('proof.json'), publicSignals: fixture('public.json') }
 
-const post = (app: ReturnType<typeof createApp>, payload: unknown) =>
-  app.request('/redeem', { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' } })
+const post = (app: ReturnType<typeof createApp>, payload: unknown, path = '/redeem') =>
+  app.request(path, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' } })
 
 describe('POST /redeem', () => {
   test('passes a valid snarkjs body through and returns the tx', async () => {
@@ -85,4 +97,52 @@ test('serialize runs one call at a time and survives failures', async () => {
   expect(maxRunning).toBe(1)
   expect(order).toEqual([1, 2, 3])
   expect(results.map((r) => r.status)).toEqual(['fulfilled', 'rejected', 'fulfilled'])
+})
+
+describe('registration', () => {
+  const commitment = '12345678901234567890'
+
+  test('phone sends a commitment, sees pending, then approved with N from the registry', async () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'adil-')), 'registry.json')
+    const app = createApp({ registry: makeRegistry(path) })
+    expect(await (await app.request(`/registrations/${commitment}`)).json()).toEqual({ status: 'unknown' })
+    expect(await (await post(app, { commitment }, '/registrations')).json()).toEqual({ status: 'pending' })
+    expect(await (await post(app, { commitment }, '/registrations')).json()).toEqual({ status: 'pending' }) // idempotent
+    expect(JSON.parse(readFileSync(path, 'utf8')).pending).toEqual([commitment])
+
+    // what scripts/register.mjs approve writes
+    const { writeFileSync } = await import('node:fs')
+    writeFileSync(path, JSON.stringify({ root: '9', leaves: ['7'], households: { [commitment]: { N: 4, activeFrom: 2973, leaf: '7' } }, pending: [] }))
+    expect(await (await app.request(`/registrations/${commitment}`)).json()).toEqual({ status: 'approved', N: 4, activeFrom: 2973 })
+    expect(await (await app.request('/registry')).json()).toEqual({ root: '9', leaves: ['7'] })
+  })
+
+  test.each([['hex', '0xabc'], ['>= field', '21888242871839275222246405745257275088548364400416034343698204186575808495617'], ['empty', '']])(
+    'rejects %s commitment',
+    async (_, value) => {
+      const res = await post(createApp({}), { commitment: value }, '/registrations')
+      expect(res.status).toBe(400)
+    },
+  )
+
+  test('caps the pending queue', async () => {
+    const app = createApp({})
+    for (let i = 0; i < 100; i++) await post(app, { commitment: String(i + 1) }, '/registrations')
+    expect((await post(app, { commitment: '999' }, '/registrations')).status).toBe(429)
+  })
+})
+
+describe('GET /payments/:merchantId', () => {
+  test('returns the market payments', async () => {
+    const list = [{ txHash: 'abc', ledger: 1, at: 't', count: 3, amount: '300000000' }]
+    const payments = vi.fn().mockResolvedValue(list)
+    const res = await createApp({ payments }).request('/payments/1')
+    expect(await res.json()).toEqual({ payments: list })
+    expect(payments).toHaveBeenCalledWith(1)
+  })
+
+  test('rejects a bad merchant id', async () => {
+    expect((await createApp({}).request('/payments/abc')).status).toBe(400)
+    expect((await createApp({}).request('/payments/-1')).status).toBe(400)
+  })
 })

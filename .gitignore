@@ -25,3 +25,4 @@ npm-debug.*
 
 # OS
 .DS_Store
+scripts/data/registry.json
