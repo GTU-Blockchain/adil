@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
   "verifier",
+  "consortium",
 ]
 
 [workspace.dependencies]

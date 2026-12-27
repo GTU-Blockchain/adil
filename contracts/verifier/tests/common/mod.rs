@@ -127,8 +127,9 @@ pub fn replace_first_signal(env: &Env, signals: &Vec<Bn254Fr>, replacement: &str
 }
 
 fn fixture_dir(fixture_name: &str) -> PathBuf {
+    // Via ../verifier so the consortium tests (which include this file) find the same fixtures.
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests")
+        .join("../verifier/tests")
         .join("data")
         .join(fixture_name)
 }

@@ -8,7 +8,7 @@ Base URL (local): `http://localhost:8787`
 
 `200 { "ok": true }`
 
-## `POST /redeem` [Open: not built]
+## `POST /redeem` [relayer side not built]
 
 Submits a Consortium `redeem` tx for the household and pays the fee.
 
@@ -21,12 +21,37 @@ Request:
 }
 ```
 
-`proof` and `publicSignals` are snarkjs output as-is; the relayer converts them to the contract's format. Public signal order is fixed by the circuit (see `TECHNICAL.md`).
+`proof` and `publicSignals` are snarkjs output as-is. Public signal order is fixed by the circuit.
+
+What the relayer sends to the contract (built, `contracts/consortium`):
+
+```
+redeem(proof: Proof, public_inputs: Vec<U256>) -> Result<i128, Error>   // returns amount paid, token units
+Proof = { a: BytesN<64>, b: BytesN<128>, c: BytesN<64> }
+```
+
+- `public_inputs` = `publicSignals` as decimal `u256`, unchanged.
+- `a`, `c` = G1 `x‖y`; `b` = G2 `x.c1‖x.c0‖y.c1‖y.c0` (snarkjs JSON gives `[c0, c1]`); 32-byte big-endian each. Reference: `contracts/scripts/to-cli-args.mjs`.
+- No auth needed: any account can submit; the proof is the authorization.
 
 Response:
 
-- `200 { "txHash": "..." }`
-- `400 { "error": "...", "code": "NULLIFIER_USED" | "INVALID_PROOF" | "UNKNOWN_ROOT" | "UNKNOWN_MERCHANT" | "BAD_INPUT" }`
+- `200 { "txHash": "...", "amount": "300000000" }`
+- `400 { "error": "...", "code": "<name below>" }`
+
+| Contract error | # | `code` |
+| --- | --- | --- |
+| BadInputs | 2 | `BAD_INPUT` |
+| UnknownRoot | 3 | `UNKNOWN_ROOT` (phone has an old Merkle path: refetch) |
+| WrongCategory / WrongConsortium | 4 / 5 | `BAD_INPUT` |
+| WrongPeriod | 6 | `WRONG_PERIOD` (week changed: make a new proof) |
+| UnknownMerchant | 7 | `UNKNOWN_MERCHANT` |
+| BadCount / BadNullifiers | 8 / 9 | `BAD_INPUT` |
+| NullifierUsed | 10 | `NULLIFIER_USED` |
+| InvalidProof | 11 | `INVALID_PROOF` |
+| token `transfer_from` fails | — | `PAYMENT_FAILED` (an organization's allowance ran out; nothing was paid or marked) |
+
+Read-only helpers on the contract: `root()`, `current_period()`, `is_spent(nullifier)`, `config()`.
 
 ## `GET /merkle-path/:leaf` [Open]
 
