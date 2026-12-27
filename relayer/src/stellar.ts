@@ -1,0 +1,78 @@
+import { BASE_FEE, Contract, Keypair, TransactionBuilder, rpc, scValToNative } from '@stellar/stellar-sdk'
+import type { Config } from './config.js'
+import { type RedeemBody, proofScVal, signalsScVal } from './proof.js'
+
+export type RedeemCode =
+  | 'BAD_INPUT'
+  | 'UNKNOWN_ROOT'
+  | 'WRONG_PERIOD'
+  | 'UNKNOWN_MERCHANT'
+  | 'NULLIFIER_USED'
+  | 'INVALID_PROOF'
+  | 'PAYMENT_FAILED'
+  | 'NETWORK'
+
+export class RedeemError extends Error {
+  constructor(
+    readonly code: RedeemCode,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
+export type Redeem = (body: RedeemBody) => Promise<{ txHash: string; amount: string }>
+
+// Consortium error numbers (contracts/consortium/src/lib.rs) -> API codes (docs/relayer-api.md).
+const CONTRACT_ERRORS: Record<number, RedeemCode> = {
+  2: 'BAD_INPUT',
+  3: 'UNKNOWN_ROOT',
+  4: 'BAD_INPUT',
+  5: 'BAD_INPUT',
+  6: 'WRONG_PERIOD',
+  7: 'UNKNOWN_MERCHANT',
+  8: 'BAD_INPUT',
+  9: 'BAD_INPUT',
+  10: 'NULLIFIER_USED',
+  11: 'INVALID_PROOF',
+}
+
+export function mapSimulationError(error: string): RedeemError {
+  // The token's own errors also look like Error(Contract, #n), so check for transfer_from first.
+  if (error.includes('transfer_from')) {
+    return new RedeemError('PAYMENT_FAILED', 'An organization could not pay (allowance or balance). Nothing was paid.')
+  }
+  const n = Number(/Error\(Contract, #(\d+)\)/.exec(error)?.[1])
+  const code = CONTRACT_ERRORS[n]
+  return code ? new RedeemError(code, `contract error #${n}`) : new RedeemError('NETWORK', `simulation failed: ${error.slice(0, 500)}`)
+}
+
+export function makeRedeem(config: Config): Redeem {
+  const server = new rpc.Server(config.STELLAR_RPC_URL)
+  const keypair = Keypair.fromSecret(config.RELAYER_SECRET_KEY)
+  const contract = new Contract(config.CONSORTIUM_CONTRACT_ID)
+
+  return async (body) => {
+    const account = await server.getAccount(keypair.publicKey())
+    const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: config.networkPassphrase })
+      .addOperation(contract.call('redeem', proofScVal(body.proof), signalsScVal(body.publicSignals)))
+      .setTimeout(30)
+      .build()
+
+    // Simulation runs every contract check for free; we only pay a fee for txs that will succeed.
+    const sim = await server.simulateTransaction(tx)
+    if (rpc.Api.isSimulationError(sim)) throw mapSimulationError(sim.error)
+
+    const prepared = rpc.assembleTransaction(tx, sim).build()
+    prepared.sign(keypair)
+    const sent = await server.sendTransaction(prepared)
+    if (sent.status === 'ERROR') throw new RedeemError('NETWORK', 'transaction rejected by the network')
+
+    const result = await server.pollTransaction(sent.hash, { attempts: 30 })
+    if (result.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
+      throw new RedeemError('NETWORK', `transaction ${result.status}`)
+    }
+    const amount = result.returnValue ? String(scValToNative(result.returnValue)) : '0'
+    return { txHash: sent.hash, amount }
+  }
+}

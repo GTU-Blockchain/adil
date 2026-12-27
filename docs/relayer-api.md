@@ -8,7 +8,7 @@ Base URL (local): `http://localhost:8787`
 
 `200 { "ok": true }`
 
-## `POST /redeem` [relayer side not built]
+## `POST /redeem`
 
 Submits a Consortium `redeem` tx for the household and pays the fee.
 
@@ -37,7 +37,8 @@ Proof = { a: BytesN<64>, b: BytesN<128>, c: BytesN<64> }
 Response:
 
 - `200 { "txHash": "...", "amount": "300000000" }`
-- `400 { "error": "...", "code": "<name below>" }`
+- `400 { "error": "...", "code": "<name below>" }`: bad input (checked before any network call) or a contract rejection
+- `502 { "code": "NETWORK" }`: RPC unreachable or tx failed after submission; safe to retry (a coupon is only marked spent if the tx succeeded)
 
 | Contract error | # | `code` |
 | --- | --- | --- |
@@ -55,4 +56,4 @@ Read-only helpers on the contract: `root()`, `current_period()`, `is_spent(nulli
 
 ## `GET /merkle-path/:leaf` [Open]
 
-Whether the phone fetches its Merkle path from the relayer or gets it at registration is undecided.
+Whether the phone fetches its Merkle path from the relayer or gets it at registration is undecided (Nazan's call with the registration script).
