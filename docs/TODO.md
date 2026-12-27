@@ -17,10 +17,10 @@ Split: [`TEAM.md`](./TEAM.md). Uğur = circuit + contracts, Nazan = relayer + we
 
 ## 28 Dec
 
-- [ ] **Uğur** Consortium contract: valid roots, market table, `redeem` checks 1–10 (`TECHNICAL.md`), split `transfer_from`
-- [ ] **Uğur** Contract tests: reuse rejected, wrong merchant / root / period rejected, one failing `transfer_from` reverts all, nullifier with advanced TTL still rejected
+- [x] **Uğur** Consortium contract: valid roots, market table, `redeem` checks 1–10 (`TECHNICAL.md`), split `transfer_from`
+- [x] **Uğur** Contract tests: reuse rejected, wrong merchant / root / period rejected, one failing `transfer_from` reverts all, nullifier with advanced TTL still rejected
 - [x] **Uğur** `g1_msm` in the verifier (Yardstick); if not, drop it from README
-- [ ] **Uğur** Command line end to end works by evening
+- [x] **Uğur** Command line end to end works by evening
 - [ ] **Nazan** Relayer `POST /redeem`: convert snarkjs output, submit tx, map errors (`relayer-api.md`)
 - [ ] **Nazan** Registration script: households (Ayşe with 4 coupons + 20–30 fake), Merkle tree, set root on chain, per-household secret for the phone
 - [ ] **Nazan** Phone screen: scan market QR, choose coupon count, make proof, send, show result

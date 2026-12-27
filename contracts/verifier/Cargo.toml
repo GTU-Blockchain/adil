@@ -9,6 +9,10 @@ rust-version = "1.92.0"
 crate-type = ["lib", "cdylib"]
 doctest = false
 
+[features]
+default = ["contract"]
+contract = []
+
 [dependencies]
 soroban-sdk = { workspace = true }
 

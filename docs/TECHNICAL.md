@@ -33,7 +33,9 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 
 ### Consortium (single main contract)
 
-- Stores the set of valid registration roots. The registration center signs root changes. Revoking a registration invalidates old roots.
+- **Built.** `contracts/consortium`. Calls the verifier as a library (`verifier::verify`), so it is one contract to deploy.
+- Stores **one** valid root (decided): the registration center signs `set_root`; a new root invalidates the old one at once, which is how a revoked registration stops working. Phones refetch their path after a root change.
+- Config is fixed in the constructor: registrar, token, organizations with shares (must total 100%), approved markets (`merchantId → address`), coupon value, category, consortium id, period origin and length. Constructor also stores the verification key.
 - The split and coupon value change only with every organization's signature. There's no update function.
 - `redeem` does these checks itself, in this order:
   1. `root` is in the valid root set.
