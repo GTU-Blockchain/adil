@@ -3,7 +3,7 @@
 Coupon spending circuit (Circom 2.2, Groth16, BN254). Design: [`../docs/TECHNICAL.md`](../docs/TECHNICAL.md#circuit-circuits-circom-groth16-bn254).
 
 - `src/coupon.circom`: `Coupon(DEPTH, MAX)` and Merkle inclusion
-- `src/main.circom`: `Coupon(10, 5)`: 1024 households, up to 5 coupons per proof, 4,446 constraints (`--O2`)
+- `src/main.circom`: `Coupon(10, 5)`: 1024 households, up to 5 coupons per proof, 4,659 constraints (`--O2`)
 - `js/adil.mjs`: **the only place outside the circuit that hashes.** Registration script and phone import it
 - `test/`: valid spends and every rejection case (`npm test`)
 
@@ -17,9 +17,10 @@ node scripts/fixture.mjs    # prove a demo spend, write the contract test fixtur
 ## Using `js/adil.mjs` (registration script, phone)
 
 ```js
-import { leafHash, buildTree, couponInput, DEPTH, MAX } from '../circuits/js/adil.mjs'
+import { commitmentHash, leafHash, buildTree, couponInput, DEPTH, MAX } from '../circuits/js/adil.mjs'
 
-const leaf = await leafHash(secret, N, activeFrom)     // registration center stores this, never the secret
+const commitment = await commitmentHash(secret)        // phone -> registration center; the secret stays on the phone
+const leaf = await leafHash(commitment, N, activeFrom) // registration center, with the N it decides
 const tree = await buildTree(leaves)                   // tree.root goes on chain; tree.path(i) goes to the phone
 const input = await couponInput({ secret, N, activeFrom, tree, index, category, period, consortiumId, merchantId, ks: [0, 1, 2] })
 const { proof, publicSignals } = await snarkjs.groth16.fullProve(input, 'main.wasm', 'main.zkey')

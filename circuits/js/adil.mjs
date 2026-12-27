@@ -11,8 +11,14 @@ async function hasher() {
   return (inputs) => poseidon.F.toObject(poseidon(inputs))
 }
 
-export async function leafHash(secret, N, activeFrom) {
-  return (await hasher())([secret, N, activeFrom])
+// Phone: the only value it gives the registration center. Reveals nothing about the secret.
+export async function commitmentHash(secret) {
+  return (await hasher())([secret])
+}
+
+// Registration center: it chooses N and activeFrom, so a household can't give itself more coupons.
+export async function leafHash(commitment, N, activeFrom) {
+  return (await hasher())([commitment, N, activeFrom])
 }
 
 export async function nullifierHash(secret, category, period, k) {

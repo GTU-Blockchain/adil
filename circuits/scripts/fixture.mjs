@@ -2,12 +2,12 @@
 // Usage: node scripts/fixture.mjs [outDir]   (default: ../contracts/verifier/tests/data/adil)
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import * as snarkjs from 'snarkjs'
-import { buildTree, couponInput, leafHash } from '../js/adil.mjs'
+import { buildTree, commitmentHash, couponInput, leafHash } from '../js/adil.mjs'
 
 const out = process.argv[2] ?? '../contracts/verifier/tests/data/adil'
 const leaves = []
-for (let i = 0; i < 30; i++) leaves.push(await leafHash(1000n + BigInt(i), 3, 90))
-leaves[7] = await leafHash(123456789n, 4, 100)
+for (let i = 0; i < 30; i++) leaves.push(await leafHash(await commitmentHash(1000n + BigInt(i)), 3, 90))
+leaves[7] = await leafHash(await commitmentHash(123456789n), 4, 100)
 const tree = await buildTree(leaves)
 const input = await couponInput({
   secret: 123456789n, N: 4, activeFrom: 100, tree, index: 7,

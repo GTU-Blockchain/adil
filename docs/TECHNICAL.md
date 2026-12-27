@@ -5,7 +5,7 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 ## Flow
 
 1. **Agreement:** Two aid organizations agree on the coupon value (10 USDC), the split (60% / 40%) and the approved markets. Each gives the Consortium contract a capped SEP-41 `approve` allowance. The money stays in their own accounts.
-2. **Registration:** The registration center sets each household's weekly coupon count `N`. Only the Merkle root of the registration leaves goes on chain.
+2. **Registration:** The phone makes a random secret and gives the registration center only `commitment = Poseidon(secret)`. The center decides the weekly coupon count `N` and computes the leaf itself. Only the Merkle root of the leaves goes on chain.
 3. **Spend:** The household scans the market's QR on their phone and confirms. One proof spends up to 5 coupons.
 4. **Split payment:** A 30 USDC purchase pays 18 USDC from organization 1 and 12 USDC from organization 2 to the market in one transaction. If either transfer fails, neither happens.
 5. **Limit:** Once the coupons run out, the phone can't make a valid proof. A coupon sent a second time is rejected by the contract.
@@ -14,11 +14,11 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 
 - **Private inputs:** `secret`, `N`, `activeFrom`, Merkle path, coupon indexes `k[0..4]`
 - **Public inputs (11):** `root`, `category`, `period`, `consortiumId`, `merchantId`, `count`, `nullifier[0..4]`
-- **Membership:** `leaf = Poseidon(secret, N, activeFrom)` is in the tree with root `root`. `period >= activeFrom`, so re-registering doesn't create a second allowance for the same week.
+- **Membership:** `leaf = Poseidon(Poseidon(secret), N, activeFrom)` is in the tree with root `root`. The inner hash is the commitment the phone hands over, so the center, not the household, fixes `N` (changed from `Poseidon(secret, N, activeFrom)` in the report, where the phone would have chosen `N`). `period >= activeFrom`, so re-registering doesn't create a second allowance for the same week.
 - **Coupons:** every used `k` has `k < N` and `k[0] < k[1] < ...`. Range-check the values (bit bounds), otherwise the comparisons can be cheated.
 - **Nullifier:** `nullifier = Poseidon(secret, category, period, k)`. Unused slots are `0`.
 - **Binding:** `merchantId` and `consortiumId` go into a constraint, so a proof can't be replayed at another market.
-- **Parameters (decided):** tree depth 10 (1024 households), up to 5 coupons per proof, `N` and `k` 8-bit, `period` and `activeFrom` 32-bit, `count` 3-bit. Empty tree leaves are `0`. 4,446 constraints with `--O2`; a proof takes ~0.4 s in Node on a laptop.
+- **Parameters (decided):** tree depth 10 (1024 households), up to 5 coupons per proof, `N` and `k` 8-bit, `period` and `activeFrom` 32-bit, `count` 3-bit. Empty tree leaves are `0`. 4,659 constraints with `--O2`; a proof takes ~0.4 s in Node on a laptop.
 - **Hashing outside the circuit:** only `circuits/js/adil.mjs`, so the registration script and the phone hash exactly like the circuit.
 - **No `scope` / `actionHash`:** they would make the contract compute Poseidon. If its parameters didn't match circomlib, every proof would fail. Exposing the inputs directly removes that risk.
 
