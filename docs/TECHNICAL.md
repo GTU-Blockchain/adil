@@ -1,4 +1,4 @@
-# Adil: technical design
+# Evenhand: technical design
 
 Source of truth for the design. If you decide an `[Open]` item, update this file in the same PR.
 
@@ -19,7 +19,7 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 - **Nullifier:** `nullifier = Poseidon(secret, category, period, k)`. Unused slots are `0`.
 - **Binding:** `merchantId` and `consortiumId` go into a constraint, so a proof can't be replayed at another market.
 - **Parameters (decided):** tree depth 10 (1024 households), up to 5 coupons per proof, `N` and `k` 8-bit, `period` and `activeFrom` 32-bit, `count` 3-bit. Empty tree leaves are `0`. 4,659 constraints with `--O2`; a proof takes ~0.4 s in Node on a laptop and 3.2 s in a phone browser (Android, measured 27 Dec).
-- **Hashing outside the circuit:** only `circuits/js/adil.mjs`, so the registration script and the phone hash exactly like the circuit.
+- **Hashing outside the circuit:** only `circuits/js/evenhand.mjs`, so the registration script and the phone hash exactly like the circuit.
 - **No `scope` / `actionHash`:** they would make the contract compute Poseidon. If its parameters didn't match circomlib, every proof would fail. Exposing the inputs directly removes that risk.
 
 ## Contracts (`contracts/`: Rust, Soroban)
@@ -54,7 +54,7 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 
 ## Relayer (`relayer/`: Node, TypeScript, Hono)
 
-- **Built.** Submits the household's `redeem` tx from our own testnet account (`adil-relayer`) and pays the fee.
+- **Built.** Submits the household's `redeem` tx from our own testnet account (`evenhand-relayer`) and pays the fee.
 - Validates input before any network call, simulates first (free), submits one tx at a time (one account, one sequence number).
 - The secret key lives only on the server (`relayer/.env`), never in the repo.
 - API: [`relayer-api.md`](./relayer-api.md).

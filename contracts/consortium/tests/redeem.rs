@@ -1,4 +1,4 @@
-// Real Adil proof (circuits/scripts/fixture.mjs): Ayşe spends 3 coupons, category 1, period 101,
+// Real Evenhand proof (circuits/scripts/fixture.mjs): Ayşe spends 3 coupons, category 1, period 101,
 // consortium 42, merchant 7. Shares 60/40, coupon 10 USDC.
 #[path = "../../verifier/tests/common/mod.rs"]
 mod common;
@@ -36,7 +36,7 @@ fn setup<'a>() -> Setup<'a> {
         l.sequence_number = 1_000;
     });
 
-    let fixture = common::load_fixture(&env, "adil");
+    let fixture = common::load_fixture(&env, "evenhand");
     let inputs: Vec<U256> = {
         let mut v = Vec::new(&env);
         for s in fixture.public_signals.iter() {
@@ -200,7 +200,7 @@ fn tampered_count_fails_the_proof() {
 #[test]
 fn shares_must_add_up_to_100_percent() {
     let env = Env::default();
-    let fixture = common::load_fixture(&env, "adil");
+    let fixture = common::load_fixture(&env, "evenhand");
     let config = Config {
         registrar: Address::generate(&env),
         token: Address::generate(&env),

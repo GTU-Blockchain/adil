@@ -9,13 +9,13 @@ const createApp = (deps: Partial<Deps>) =>
   create({
     redeem: vi.fn(),
     payments: vi.fn().mockResolvedValue([]),
-    registry: makeRegistry(join(mkdtempSync(join(tmpdir(), 'adil-')), 'registry.json')),
+    registry: makeRegistry(join(mkdtempSync(join(tmpdir(), 'evenhand-')), 'registry.json')),
     demoConfig: () => ({ consortium: 'C...' }),
     ...deps,
   })
 import { RedeemError, mapSimulationError, serialize } from '../src/stellar.js'
 
-const fixture = (f: string) => JSON.parse(readFileSync(new URL(`../../contracts/verifier/tests/data/adil/${f}`, import.meta.url), 'utf8'))
+const fixture = (f: string) => JSON.parse(readFileSync(new URL(`../../contracts/verifier/tests/data/evenhand/${f}`, import.meta.url), 'utf8'))
 const body = { proof: fixture('proof.json'), publicSignals: fixture('public.json') }
 
 const post = (app: ReturnType<typeof createApp>, payload: unknown, path = '/redeem') =>
@@ -103,7 +103,7 @@ describe('registration', () => {
   const commitment = '12345678901234567890'
 
   test('phone sends a commitment, sees pending, then approved with N from the registry', async () => {
-    const path = join(mkdtempSync(join(tmpdir(), 'adil-')), 'registry.json')
+    const path = join(mkdtempSync(join(tmpdir(), 'evenhand-')), 'registry.json')
     const app = createApp({ registry: makeRegistry(path) })
     expect(await (await app.request(`/registrations/${commitment}`)).json()).toEqual({ status: 'unknown' })
     expect(await (await post(app, { commitment }, '/registrations')).json()).toEqual({ status: 'pending' })

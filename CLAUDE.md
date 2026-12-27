@@ -1,4 +1,4 @@
-# CLAUDE.md: Adil
+# CLAUDE.md: Evenhand
 
 Every Claude Code session working in this repo reads this file. Keep it short and update it when decisions change.
 

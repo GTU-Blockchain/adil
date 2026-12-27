@@ -1,10 +1,10 @@
 // Proves a demo spend (Ayşe, 3 of 4 coupons) with build/ artifacts and writes the contract test fixture.
-// Usage: node scripts/fixture.mjs [outDir]   (default: ../contracts/verifier/tests/data/adil)
+// Usage: node scripts/fixture.mjs [outDir]   (default: ../contracts/verifier/tests/data/evenhand)
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import * as snarkjs from 'snarkjs'
-import { buildTree, commitmentHash, couponInput, leafHash } from '../js/adil.mjs'
+import { buildTree, commitmentHash, couponInput, leafHash } from '../js/evenhand.mjs'
 
-const out = process.argv[2] ?? '../contracts/verifier/tests/data/adil'
+const out = process.argv[2] ?? '../contracts/verifier/tests/data/evenhand'
 const leaves = []
 for (let i = 0; i < 30; i++) leaves.push(await leafHash(await commitmentHash(1000n + BigInt(i)), 3, 90))
 leaves[7] = await leafHash(await commitmentHash(123456789n), 4, 100)

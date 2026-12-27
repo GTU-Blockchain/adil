@@ -8,7 +8,7 @@ Soroban workspace (Rust, soroban-sdk 30). Design: [`../docs/TECHNICAL.md`](../do
 End to end on testnet (creates identities in `~/.config/stellar`, never in the repo): `./scripts/e2e-testnet.sh`
 
 ```bash
-cargo test                 # includes the real Adil proof: verifier/tests/adil.rs
+cargo test                 # includes the real Evenhand proof: verifier/tests/evenhand.rs
 stellar contract build
 ```
 
@@ -24,7 +24,7 @@ Regenerate the circom fixture: `cd verifier/tests/data/circom/auxiliary && ./gen
 | --- | --- |
 | Verifier (standalone, format check) | `CBDQJFHVXVOQBXZ3N2BYFSRYK2WWIJRVF3L4QP7L2EFBSQR4I6K2JUKJ` |
 | `a*b=c` format check verified (`true`) | [8b4261af…](https://stellar.expert/explorer/testnet/tx/8b4261afb03e352e85761a9931397354764ebd13f46593fd77b65558d15a8342) |
-| Real Adil proof (Ayşe, 3 coupons) verified (`true`) | [03345826…](https://stellar.expert/explorer/testnet/tx/033458264d7f55421c5a84a91007942c0d0f912cdad1d75fb3a09d43589efc1a) |
+| Real Evenhand proof (Ayşe, 3 coupons) verified (`true`) | [03345826…](https://stellar.expert/explorer/testnet/tx/033458264d7f55421c5a84a91007942c0d0f912cdad1d75fb3a09d43589efc1a) |
 | Consortium (fixed, e2e, TUSDC test token) | `CD5WBUU7Y5LXWY62ISZMMLZ7J2KHWXNOUHXLPEBK3LQFODHWX6WEXX5D` |
 | 3 coupons: 18 + 12 → market, one tx | [4f9c93ff…](https://stellar.expert/explorer/testnet/tx/4f9c93ff7e6e713811501c8663998b056c38c68ebe8e99265ca5d21ed0fdd906) |
 | Same proof again | rejected, `NullifierUsed (#10)` |

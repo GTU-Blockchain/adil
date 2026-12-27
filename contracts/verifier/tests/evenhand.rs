@@ -3,11 +3,11 @@ mod common;
 use common::{deploy, fr_from_str, load_fixture};
 use soroban_sdk::{Env, Vec};
 
-// Real Adil circuit proof (circuits/scripts/fixture.mjs): Ayşe spends 3 of 4 coupons. 11 public inputs.
+// Real Evenhand circuit proof (circuits/scripts/fixture.mjs): Ayşe spends 3 of 4 coupons. 11 public inputs.
 #[test]
-fn verifies_adil_coupon_proof() {
+fn verifies_evenhand_coupon_proof() {
     let env = Env::default();
-    let fixture = load_fixture(&env, "adil");
+    let fixture = load_fixture(&env, "evenhand");
     assert_eq!(fixture.public_signals.len(), 11);
     let client = deploy(&env);
 
@@ -16,9 +16,9 @@ fn verifies_adil_coupon_proof() {
 
 // Binding: the same proof at another market (public input 4 = merchantId) must fail.
 #[test]
-fn rejects_adil_proof_at_another_merchant() {
+fn rejects_evenhand_proof_at_another_merchant() {
     let env = Env::default();
-    let fixture = load_fixture(&env, "adil");
+    let fixture = load_fixture(&env, "evenhand");
     let client = deploy(&env);
 
     let mut signals = Vec::new(&env);

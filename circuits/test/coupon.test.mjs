@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { wasm as wasmTester } from 'circom_tester'
-import { buildTree, commitmentHash, couponInput, leafHash, nullifierHash } from '../js/adil.mjs'
+import { buildTree, commitmentHash, couponInput, leafHash, nullifierHash } from '../js/evenhand.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const P = 21888242871839275222246405745257275088548364400416034343698204186575808495617n

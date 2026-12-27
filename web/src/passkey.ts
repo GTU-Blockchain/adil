@@ -19,8 +19,8 @@ export async function createPasskey(): Promise<string> {
   const cred = (await navigator.credentials.create({
     publicKey: {
       challenge: random(32),
-      rp: { name: 'Adil' },
-      user: { id: random(16), name: 'Adil household', displayName: 'Adil household' },
+      rp: { name: 'Evenhand' },
+      user: { id: random(16), name: 'Evenhand household', displayName: 'Evenhand household' },
       pubKeyCredParams: [
         { type: 'public-key', alg: -7 }, // ES256
         { type: 'public-key', alg: -257 }, // RS256

@@ -9,7 +9,7 @@
 import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { buildTree, leafHash } from '../circuits/js/adil.mjs'
+import { buildTree, leafHash } from '../circuits/js/evenhand.mjs'
 
 const dir = new URL('./data/', import.meta.url)
 const REGISTRY = new URL('registry.json', dir)
@@ -20,7 +20,7 @@ const load = () => (existsSync(REGISTRY) ? JSON.parse(readFileSync(REGISTRY, 'ut
 const randomField = () => BigInt('0x' + randomBytes(31).toString('hex')) // < 2^248 < r
 
 function setRootOnChain(root) {
-  const args = ['contract', 'invoke', '--id', demo.consortium, '--source', 'adil-registrar', '--network', 'testnet', '--send=yes', '--', 'set_root', '--root', root]
+  const args = ['contract', 'invoke', '--id', demo.consortium, '--source', 'evenhand-registrar', '--network', 'testnet', '--send=yes', '--', 'set_root', '--root', root]
   for (let attempt = 1; ; attempt++) {
     try {
       execFileSync('stellar', args, { stdio: ['ignore', 'ignore', 'pipe'] })

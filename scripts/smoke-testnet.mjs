@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import * as snarkjs from '../circuits/node_modules/snarkjs/main.js'
-import { buildTree, commitmentHash, couponInput, leafHash } from '../circuits/js/adil.mjs'
+import { buildTree, commitmentHash, couponInput, leafHash } from '../circuits/js/evenhand.mjs'
 
 const RELAYER = process.argv[2] ?? 'http://localhost:8787'
 const zk = new URL('../web/public/zk/', import.meta.url).pathname

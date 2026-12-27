@@ -13,7 +13,7 @@ Two people, split by folder so we rarely touch the same files. Tasks: [`TODO.md`
 - **Circuit public inputs** (order and meaning, `TECHNICAL.md`): A owns them. Changing them breaks the contract and the phone; tell the other person first.
 - **Circuit artifacts** (`.wasm`, `.zkey`): A builds them, B copies them into `web/public/` for proving on the phone.
 - **Relayer API** (`relayer-api.md`): Uğur owns it; the phone calls `POST /redeem` with snarkjs output as-is.
-- **Leaf format** `Poseidon(Poseidon(secret), N, activeFrom)`: everyone hashes through `circuits/js/adil.mjs`.
+- **Leaf format** `Poseidon(Poseidon(secret), N, activeFrom)`: everyone hashes through `circuits/js/evenhand.mjs`.
 - Need a change in the other person's folder? Ask, or open a small PR and request their review.
 
 ## Setup

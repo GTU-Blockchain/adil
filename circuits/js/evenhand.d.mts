@@ -1,4 +1,4 @@
-// Types for adil.mjs (used by the web app).
+// Types for evenhand.mjs (used by the web app).
 export const DEPTH: number
 export const MAX: number
 export type Tree = { root: bigint; path(index: number): { pathElements: bigint[]; pathIndices: number[] } }

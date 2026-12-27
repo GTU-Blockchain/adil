@@ -1,4 +1,4 @@
-# Adil
+# Evenhand
 
 Aid organizations pay a household's aid **together, under one shared limit**, without sharing beneficiary lists and without pooling their money.
 
@@ -38,7 +38,7 @@ Needs Node 24, Rust with `wasm32v1-none`, the [Stellar CLI](https://developers.s
 ```bash
 npm run install:all
 scripts/setup-demo.sh            # testnet accounts, USDC, deploy, allowances, 25 fake households
-cp relayer/.env.example relayer/.env   # put adil-relayer's key (stellar keys show adil-relayer) and the consortium id
+cp relayer/.env.example relayer/.env   # put evenhand-relayer's key (stellar keys show evenhand-relayer) and the consortium id
 npm run dev:relayer              # :8787
 npm --prefix web run dev -- --host   # HTTPS (self-signed: accept the warning once); relayer proxied at /api
 node scripts/smoke-testnet.mjs   # the whole story against the relayer, as a phone
@@ -75,7 +75,7 @@ Market screen: `https://<laptop-ip>:5173/#market?m=1`. Phone: `https://<laptop-i
 
 ## Closest example: Building Blocks (WFP)
 
-| | Building Blocks | Adil |
+| | Building Blocks | Evenhand |
 | --- | --- | --- |
 | Chain | [Private, permissioned](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid) | Public Stellar |
 | Governance | Full members with [an equal say](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid) | Rules fixed in the contract |

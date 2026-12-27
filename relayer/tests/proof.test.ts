@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { RedeemBody, g1Bytes, g2Bytes, proofScVal } from '../src/proof.js'
 
-const dir = new URL('../../contracts/verifier/tests/data/adil/', import.meta.url)
+const dir = new URL('../../contracts/verifier/tests/data/evenhand/', import.meta.url)
 const read = (f: string) => JSON.parse(readFileSync(new URL(f, dir), 'utf8'))
 
 // The CLI converter is what verified this proof on testnet; the relayer must produce the same bytes.
