@@ -11,7 +11,7 @@ Split: [`TEAM.md`](./TEAM.md). Uğur = circuit + contracts, Nazan = relayer + we
 - [x] **Uğur** Verify a circom proof with `bn254_verifier`: upgrade to soroban-sdk 30, convert snarkjs `proof.json` / `verification_key.json` to the verifier's format (G2 c0/c1 order)
 - [x] **Uğur** Circuit: membership, `period >= activeFrom`, `k < N` with bit bounds, ordered `k`, nullifiers, merchant/consortium binding; circuit tests
 - [x] **Uğur** Verify a proof on testnet (**evening checkpoint**; if missed, lower depth and coupons 5 → 3)
-- [ ] **Nazan** Testnet accounts: relayer, two organizations, two markets, registration center; testnet USDC + trustlines
+- [x] **Uğur** Testnet accounts: relayer, two organizations, two markets, registration center; Circle testnet USDC bought on the testnet DEX (`scripts/setup-demo.sh`)
 - [ ] **Nazan** Measure proving time for the circuit on a real phone in the browser (snarkjs)
 - [ ] **Both** Register on DoraHacks and confirm the deadline there
 
@@ -22,9 +22,9 @@ Split: [`TEAM.md`](./TEAM.md). Uğur = circuit + contracts, Nazan = relayer + we
 - [x] **Uğur** `g1_msm` in the verifier (Yardstick); if not, drop it from README
 - [x] **Uğur** Command line end to end works by evening
 - [x] **Uğur** Relayer `POST /redeem`: convert snarkjs output, submit tx, map errors (`relayer-api.md`)
-- [ ] **Nazan** Registration script: households (Ayşe with 4 coupons + 20–30 fake), Merkle tree, set root on chain, per-household secret for the phone
-- [ ] **Nazan** Phone screen: scan market QR, choose coupon count, make proof, send, show result
-- [ ] **Nazan** Market screen: QR with `merchantId` + amount, show incoming payment
+- [x] **Uğur** Registration: phone sends `Poseidon(secret)`, center approves with N (`scripts/register.mjs`), 25 fake households, root on chain
+- [x] **Uğur** Phone screen: market QR is a link the camera opens; proof on the phone, send, result, demo tools
+- [x] **Uğur** Market screen: QR with `merchantId` + coupons, incoming payments with the 60/40 split
 - [ ] Stage B starts only if Stage A works on the evening of 28 Dec
 
 ## 29 Dec

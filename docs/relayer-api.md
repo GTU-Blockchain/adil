@@ -54,6 +54,22 @@ Response:
 
 Read-only helpers on the contract: `root()`, `current_period()`, `is_spent(nullifier)`, `config()`.
 
-## `GET /merkle-path/:leaf` [Open]
+## `GET /config`
 
-Whether the phone fetches its Merkle path from the relayer or gets it at registration is undecided (Nazan's call with the registration script).
+Public demo config written by `scripts/setup-demo.sh` (`scripts/data/demo.json`): consortium and token ids, coupon value, category, consortium id, period origin and length, organizations with shares, markets.
+
+## `GET /registry`
+
+`200 { "root": "...", "leaves": ["...", ...] }`. All leaves, so the phone builds its own Merkle path and never tells the relayer which leaf is its own.
+
+## `POST /registrations`
+
+`{ "commitment": "<Poseidon(secret), decimal>" }` → `200 { "status": "pending" }`. Idempotent. `400 BAD_INPUT` if not a field element, `429 BUSY` when 100 are pending. The registration center approves with `node scripts/register.mjs approve <N> [commitment]`, choosing `N` itself.
+
+## `GET /registrations/:commitment`
+
+`200 { "status": "unknown" }`, `{ "status": "pending" }` or `{ "status": "approved", "N": 4, "activeFrom": 2973 }`.
+
+## `GET /payments/:merchantId`
+
+`200 { "payments": [{ "txHash", "ledger", "at", "count", "amount" }] }`, newest first, from the Consortium's `redeemed` events of the last ~14 hours.

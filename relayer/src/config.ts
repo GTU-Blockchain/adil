@@ -8,6 +8,8 @@ const Env = z.object({
   RELAYER_SECRET_KEY: z.string().regex(/^S[A-Z2-7]{55}$/, 'Stellar secret key (S...)'),
   CONSORTIUM_CONTRACT_ID: z.string().regex(/^C[A-Z2-7]{55}$/, 'contract id (C...)'),
   CORS_ORIGIN: z.string().default('*'),
+  DEMO_CONFIG_PATH: z.string().default(new URL('../../scripts/data/demo.json', import.meta.url).pathname),
+  REGISTRY_PATH: z.string().default(new URL('../../scripts/data/registry.json', import.meta.url).pathname),
 })
 
 export type Config = z.infer<typeof Env> & { networkPassphrase: string }

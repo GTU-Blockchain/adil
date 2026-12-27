@@ -1,4 +1,4 @@
-import { BASE_FEE, Contract, Keypair, TransactionBuilder, rpc, scValToNative } from '@stellar/stellar-sdk'
+import { BASE_FEE, Contract, Keypair, TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr } from '@stellar/stellar-sdk'
 import type { Config } from './config.js'
 import { type RedeemBody, proofScVal, signalsScVal } from './proof.js'
 
@@ -86,5 +86,33 @@ export function serialize<A, R>(fn: (arg: A) => Promise<R>): (arg: A) => Promise
     const run = queue.then(() => fn(arg))
     queue = run.catch(() => {})
     return run
+  }
+}
+
+export type Payment = { txHash: string; ledger: number; at: string; count: number; amount: string }
+export type Payments = (merchantId: number) => Promise<Payment[]>
+
+// Redeemed events for one market, newest first. Topics: ["redeemed", merchantId], data: { amount, count }.
+export function makePayments(config: Config): Payments {
+  const server = new rpc.Server(config.STELLAR_RPC_URL)
+  return async (merchantId) => {
+    const { sequence } = await server.getLatestLedger()
+    const res = await server.getEvents({
+      startLedger: Math.max(1, sequence - 10_000), // ~14 h, inside the public RPC's event retention
+      filters: [
+        {
+          type: 'contract',
+          contractIds: [config.CONSORTIUM_CONTRACT_ID],
+          topics: [[xdr.ScVal.scvSymbol('redeemed').toXDR('base64'), nativeToScVal(merchantId, { type: 'u32' }).toXDR('base64')]],
+        },
+      ],
+      limit: 100,
+    })
+    return res.events
+      .map((e) => {
+        const v = scValToNative(e.value) as { amount: bigint; count: number }
+        return { txHash: e.txHash, ledger: e.ledger, at: e.ledgerClosedAt, count: Number(v.count), amount: String(v.amount) }
+      })
+      .reverse()
   }
 }
