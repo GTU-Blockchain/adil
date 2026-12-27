@@ -28,6 +28,7 @@ jobs:
           cache-dependency-path: |
             relayer/package-lock.json
             web/package-lock.json
+            circuits/package-lock.json
 
       # --- relayer ---
       - run: npm ci
@@ -56,7 +57,10 @@ jobs:
         run: cargo test
         working-directory: contracts
 
-      # --- circuits: runs once circuits/package.json exists; its `test` script owns the circom setup ---
-      - if: hashFiles('circuits/package.json') != ''
-        run: npm ci && npm test
+      # --- circuits ---
+      - name: Install circom
+        run: |
+          curl -sSfL -o /usr/local/bin/circom https://github.com/iden3/circom/releases/download/v2.2.3/circom-linux-amd64
+          chmod +x /usr/local/bin/circom
+      - run: npm ci && npm test
         working-directory: circuits

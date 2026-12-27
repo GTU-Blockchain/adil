@@ -1,3 +1,4 @@
+#![allow(dead_code)] // each test binary uses a different subset of these helpers
 use std::{
     fs,
     path::{Path, PathBuf},

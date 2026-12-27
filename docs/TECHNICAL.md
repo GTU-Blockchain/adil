@@ -18,6 +18,8 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 - **Coupons:** every used `k` has `k < N` and `k[0] < k[1] < ...`. Range-check the values (bit bounds), otherwise the comparisons can be cheated.
 - **Nullifier:** `nullifier = Poseidon(secret, category, period, k)`. Unused slots are `0`.
 - **Binding:** `merchantId` and `consortiumId` go into a constraint, so a proof can't be replayed at another market.
+- **Parameters (decided):** tree depth 10 (1024 households), up to 5 coupons per proof, `N` and `k` 8-bit, `period` and `activeFrom` 32-bit, `count` 3-bit. Empty tree leaves are `0`. 4,446 constraints with `--O2`; a proof takes ~0.4 s in Node on a laptop.
+- **Hashing outside the circuit:** only `circuits/js/adil.mjs`, so the registration script and the phone hash exactly like the circuit.
 - **No `scope` / `actionHash`:** they would make the contract compute Poseidon. If its parameters didn't match circomlib, every proof would fail. Exposing the inputs directly removes that risk.
 
 ## Contracts (`contracts/`: Rust, Soroban)

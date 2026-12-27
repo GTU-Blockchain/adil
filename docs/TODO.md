@@ -8,9 +8,9 @@ Split: [`TEAM.md`](./TEAM.md). Uğur = circuit + contracts, Nazan = relayer + we
 
 ## 27 Dec
 
-- [ ] **Uğur** Verify a circom proof with `bn254_verifier`: upgrade to soroban-sdk 30, convert snarkjs `proof.json` / `verification_key.json` to the verifier's format (G2 c0/c1 order)
-- [ ] **Uğur** Circuit: membership, `period >= activeFrom`, `k < N` with bit bounds, ordered `k`, nullifiers, merchant/consortium binding; circuit tests
-- [ ] **Uğur** Verify a proof on testnet (**evening checkpoint**; if missed, lower depth and coupons 5 → 3)
+- [x] **Uğur** Verify a circom proof with `bn254_verifier`: upgrade to soroban-sdk 30, convert snarkjs `proof.json` / `verification_key.json` to the verifier's format (G2 c0/c1 order)
+- [x] **Uğur** Circuit: membership, `period >= activeFrom`, `k < N` with bit bounds, ordered `k`, nullifiers, merchant/consortium binding; circuit tests
+- [x] **Uğur** Verify a proof on testnet (**evening checkpoint**; if missed, lower depth and coupons 5 → 3)
 - [ ] **Nazan** Testnet accounts: relayer, two organizations, two markets, registration center; testnet USDC + trustlines
 - [ ] **Nazan** Measure proving time for the circuit on a real phone in the browser (snarkjs)
 - [ ] **Both** Register on DoraHacks and confirm the deadline there
@@ -19,7 +19,7 @@ Split: [`TEAM.md`](./TEAM.md). Uğur = circuit + contracts, Nazan = relayer + we
 
 - [ ] **Uğur** Consortium contract: valid roots, market table, `redeem` checks 1–10 (`TECHNICAL.md`), split `transfer_from`
 - [ ] **Uğur** Contract tests: reuse rejected, wrong merchant / root / period rejected, one failing `transfer_from` reverts all, nullifier with advanced TTL still rejected
-- [ ] **Uğur** `g1_msm` in the verifier (Yardstick); if not, drop it from README
+- [x] **Uğur** `g1_msm` in the verifier (Yardstick); if not, drop it from README
 - [ ] **Uğur** Command line end to end works by evening
 - [ ] **Nazan** Relayer `POST /redeem`: convert snarkjs output, submit tx, map errors (`relayer-api.md`)
 - [ ] **Nazan** Registration script: households (Ayşe with 4 coupons + 20–30 fake), Merkle tree, set root on chain, per-household secret for the phone
