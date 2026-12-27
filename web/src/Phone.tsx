@@ -130,7 +130,33 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
         {period < h.activeFrom! && <p className="muted">Your registration starts next week.</p>}
       </section>
 
-      {market && count ? (
+      {step.kind === 'paid' ? (
+        <section className="card">
+          <h2>{market?.name ?? 'Paid'}</h2>
+          <p className="big ok">Paid {usdc(step.amount, config.decimals)}</p>
+          <ul className="split">
+            {split(config, BigInt(step.amount)).map((s) => (
+              <li key={s.name}>
+                {s.name} paid {usdc(s.amount, config.decimals)}
+              </li>
+            ))}
+          </ul>
+          <p className="muted">
+            Proof made on this phone in {(step.ms / 1000).toFixed(1)} s. Your name is not on the transaction.
+          </p>
+          <a href={EXPLORER + step.txHash} target="_blank" rel="noreferrer">
+            See it on the explorer
+          </a>
+          <button
+            onClick={() => {
+              setStep({ kind: 'idle' })
+              location.hash = '#phone'
+            }}
+          >
+            Done
+          </button>
+        </section>
+      ) : market && count ? (
         <section className="card">
           <h2>{market.name}</h2>
           <p className="big">
@@ -190,14 +216,5 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
 function Status({ step }: { step: Step }) {
   if (step.kind === 'working') return <p className="muted" aria-live="polite">{step.label}</p>
   if (step.kind === 'error') return <p className="warn" role="alert">{step.message}</p>
-  if (step.kind === 'paid')
-    return (
-      <p className="ok" aria-live="polite">
-        Paid {usdc(step.amount)}. Proof made in {(step.ms / 1000).toFixed(1)} s.{' '}
-        <a href={EXPLORER + step.txHash} target="_blank" rel="noreferrer">
-          See it on the explorer
-        </a>
-      </p>
-    )
   return null
 }
