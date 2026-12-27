@@ -2,48 +2,112 @@
 
 Aid organizations pay a household's aid **together, under one shared limit**, without sharing beneficiary lists and without pooling their money.
 
-> Built for **Stellar Hacks: Full Orbit**. Status: in development, testnet only.
+> Built for **Stellar Hacks: Full Orbit**. Working prototype on Stellar **testnet** with Circle testnet USDC.
+
+## Problem
+
+When several organizations help the same families, they need a shared limit so one household doesn't collect the same support twice while another gets nothing. Today that means sharing beneficiary lists, which exposes vulnerable people, or pooling money into one institution, which few donors accept. The UN World Food Programme's Building Blocks network shows how much this matters: it reports the prevention of aid overlap [estimated at US$270 million in Ukraine up to 2025](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid). Building Blocks does it on a private, permissioned chain.
 
 ## How it works
 
-1. **Agreement:** two organizations agree on the coupon value (10 USDC), the split (60% / 40%) and the markets. Each gives the contract a capped allowance; the money stays in their own accounts.
-2. **Registration:** the registration center sets each household's weekly coupon count. Only the Merkle root of the list goes on chain.
-3. **Spend:** at the market, the household scans a QR and confirms. The phone makes one zero-knowledge proof for up to 5 coupons.
+1. **Agreement:** two organizations agree on the coupon value (10 USDC), the split (60% / 40%) and the markets. Each gives the contract a capped USDC allowance; the money stays in their own accounts.
+2. **Registration:** the household's phone makes a random secret and gives the registration center only a hash of it. The center decides how many coupons a week the household gets and adds it to the list. Only the list's Merkle root goes on chain.
+3. **Spend:** the market shows a QR code. The household scans it with the phone camera and confirms. The phone makes a zero-knowledge proof for up to 5 coupons.
 4. **Split payment:** for a 30 USDC purchase, 18 USDC from organization 1 and 12 USDC from organization 2 reach the market in **one transaction**. If one can't pay, neither does.
 5. **Limit:** when the coupons run out, the phone can't make a valid proof. A coupon sent twice is rejected by the contract.
 
-The chain sees that a coupon was used, not whose it was, and two purchases by the same household can't be linked.
+The chain sees that coupons were used and which market was paid, not which household paid. Two purchases by the same household can't be linked.
 
-## Repo
+## Demo on testnet
 
-| Folder | What |
+| What | Link |
 | --- | --- |
-| [`circuits/`](circuits/) | Circom circuit (Groth16, BN254) |
-| [`contracts/`](contracts/) | Soroban contracts: BN254 verifier, Consortium |
-| [`relayer/`](relayer/) | Node relayer that submits txs and pays fees |
-| [`web/`](web/) | Phone and market screens (React + Vite) |
-| [`docs/`](docs/) | [Technical design](docs/TECHNICAL.md), [team](docs/TEAM.md), [tasks](docs/TODO.md) |
+| Consortium contract | [`CDHIJHSK…ABZIGDUM`](https://stellar.expert/explorer/testnet/contract/CDHIJHSKPTQT6YIX2FYZGZ3IEOEOQNHVFWNACTURKAJTGKI4ABZIGDUM) |
+| USDC (Circle testnet, SAC) | [`CBIELTK6…HMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
+| 3 coupons at Corner Market: 18 + 12 USDC in one tx | [afeb5511…](https://stellar.expert/explorer/testnet/tx/afeb551162bfb169e5973b3a4fa525464f63c2dfea6d8bc082d71c277a7445d6) |
+| Same household, 1 coupon at Green Grocer (not linkable to the first) | [7e9f8da4…](https://stellar.expert/explorer/testnet/tx/7e9f8da4baf2c6c95b21393d5c1d240c6cbdf6c5fe23dc1b0c2338b32c21e51b) |
+| Fifth coupon of four | no proof can be made |
+| Same proof sent again | rejected by the contract (`NullifierUsed`), no money moves |
 
-## Run locally
+The transactions are sent by our relayer, so the household's account never appears. Demo video: _link_.
+
+## Run it
+
+Needs Node 24, Rust with `wasm32v1-none`, the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) and [circom](https://docs.circom.io/getting-started/installation/) (circuit tests only).
 
 ```bash
 npm run install:all
-cp relayer/.env.example relayer/.env   # fill in testnet values
-npm run dev:relayer
-npm run dev:web
+scripts/setup-demo.sh            # testnet accounts, USDC, deploy, allowances, 25 fake households
+cp relayer/.env.example relayer/.env   # put adil-relayer's key (stellar keys show adil-relayer) and the consortium id
+npm run dev:relayer              # :8787
+npm --prefix web run dev -- --host   # open the printed Network URL on the phone and the laptop
+node scripts/smoke-testnet.mjs   # the whole story against the relayer, as a phone
 ```
 
-## Testnet deployment
+Market screen: `http://<laptop-ip>:5173/#market?m=1`. Phone: `http://<laptop-ip>:5173/#phone`. Approve a phone's registration: `node scripts/register.mjs approve 4`.
 
-_Contract IDs and tx hashes go here._
+## Architecture
+
+| Folder | What |
+| --- | --- |
+| [`circuits/`](circuits/) | Circom circuit (Groth16, BN254): membership, coupon limit, nullifiers, market binding. 4,659 constraints, ~0.4 s to prove on a laptop |
+| [`contracts/`](contracts/) | Soroban: BN254 Groth16 verifier and the Consortium contract (`redeem`, split `transfer_from`) |
+| [`relayer/`](relayer/) | Node + Hono: submits `redeem` and pays the fee, serves the registry and market payments |
+| [`web/`](web/) | React + Vite: phone screen (proof made in the browser) and market screen |
+| [`scripts/`](scripts/) | Demo setup, registration center, testnet smoke test |
+| [`docs/`](docs/) | [Technical design](docs/TECHNICAL.md), [relayer API](docs/relayer-api.md) |
+
+`redeem` checks, in order: inputs are canonical field elements, the root is current, category and consortium are its own, the week comes from the ledger, the market address comes from its own table, the coupon count and nullifier shape, nullifiers unused, the proof. Then it marks the nullifiers in persistent storage, computes `count × 10 USDC` itself and calls `transfer_from` once per organization. Details: [`docs/TECHNICAL.md`](docs/TECHNICAL.md).
+
+## Stellar features used
+
+| Feature | Where |
+| --- | --- |
+| **X-Ray (Protocol 25)** BN254 host functions | The Groth16 proof is verified on chain with `g1_add` and `pairing_check` |
+| **Yardstick (Protocol 26)** `g1_msm` | One multi-scalar multiplication for the 11 public inputs instead of a loop |
+| SEP-41 allowances + Stellar Asset Contract | Organizations keep their USDC; the contract pulls each share with `transfer_from` |
 
 ## Why blockchain?
 
-_TODO: atomic split payment in one tx, rules not held by a single institution, anyone can verify._
+- **One atomic split payment:** both organizations pay in the same transaction or nobody does. No reconciliation afterwards.
+- **No single owner of the rules:** the split, coupon value and markets are fixed in the contract when it's deployed. There is no update function.
+- **Anyone can verify:** every payment and every rejected double spend is public on a public network, without revealing who the household is.
+
+## Closest example: Building Blocks (WFP)
+
+| | Building Blocks | Adil |
+| --- | --- | --- |
+| Chain | [Private, permissioned](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid) | Public Stellar |
+| Governance | Full members with [an equal say](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid) | Rules fixed in the contract |
+| What an organization sees | Whether a person gets help elsewhere | That a coupon was used, not whose |
+| Personal data | Not on chain | Not on chain; the registration center knows the households |
+| Maturity | Used in the field | Testnet prototype |
 
 ## Known limitations
 
-_TODO: see `docs/TECHNICAL.md` and the final report._
+- **Trust in the registration center:** it alone changes the list. If it registers the same household twice, the system can't tell.
+- **Public data:** market, amount, time and number of coupons per payment. The market cashier sees the person; the relayer sees their IP. With few households, privacy is weak (the demo list has ~27).
+- **Allowances expire:** if one organization's allowance runs out, all payments stop until it is renewed.
+- **One consortium per limit:** a second consortium in the same category isn't covered by the shared limit.
+- **Lost phone:** the household registers again; the new registration counts from the next week. No recovery flow, on purpose.
+- **Markets need a Stellar account and a USDC trustline.** Roadmap: pay through a provider's W-addresses (Bell, Protocol 30).
+- **Amounts are multiples of 10 USDC.** No conversion to local currency, no refunds.
+- **Week boundary:** a proof made just before the week changes is rejected; the phone makes a new one.
+- **Cryptography:** BN254 gives about 100 bits of security (circomlibjs warns about this); we use it because Stellar verifies BN254 natively. The trusted setup is a demo setup made on one machine. The contracts are not audited.
+- **Demo shortcuts:** the household secret is in the browser's localStorage; the registry is a JSON file shared by the relayer and the registration script; the relayer runs on a laptop.
+
+## What is real and what is simulated
+
+- **Real on testnet:** the proofs, the on-chain verification, the Consortium contract, Circle testnet USDC, the split payments, the rejections.
+- **Simulated:** the two organizations and the two markets are our own testnet accounts; the 25 other households are random entries with no phone behind them.
+
+## Roadmap
+
+2-of-3 signatures for list changes, a registration screen, conversion to local currency, card support for households without smartphones, random audits, CCTP, confidential token amounts, and Bell W-addresses for markets.
+
+## Team
+
+GTU Blockchain: Uğur ([@ugurkrca](https://github.com/ugurkrca)), Nazan ([@NazanErtekin](https://github.com/NazanErtekin)).
 
 ## License
 
