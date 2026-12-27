@@ -50,7 +50,7 @@ Market screen: `http://<laptop-ip>:5173/#market?m=1`. Phone: `http://<laptop-ip>
 
 | Folder | What |
 | --- | --- |
-| [`circuits/`](circuits/) | Circom circuit (Groth16, BN254): membership, coupon limit, nullifiers, market binding. 4,659 constraints, ~0.4 s to prove on a laptop |
+| [`circuits/`](circuits/) | Circom circuit (Groth16, BN254): membership, coupon limit, nullifiers, market binding. 4,659 constraints, proved in 3.2 s in a phone browser |
 | [`contracts/`](contracts/) | Soroban: BN254 Groth16 verifier and the Consortium contract (`redeem`, split `transfer_from`) |
 | [`relayer/`](relayer/) | Node + Hono: submits `redeem` and pays the fee, serves the registry and market payments |
 | [`web/`](web/) | React + Vite: phone screen (proof made in the browser) and market screen |

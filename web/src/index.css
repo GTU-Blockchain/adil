@@ -12,6 +12,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
+a { color: var(--accent); }
 main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; }
 .brand { font-weight: 700; font-size: 1.25rem; color: var(--ink); text-decoration: none; }

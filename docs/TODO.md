@@ -12,7 +12,7 @@ Split: [`TEAM.md`](./TEAM.md). Uğur = circuit + contracts, Nazan = relayer + we
 - [x] **Uğur** Circuit: membership, `period >= activeFrom`, `k < N` with bit bounds, ordered `k`, nullifiers, merchant/consortium binding; circuit tests
 - [x] **Uğur** Verify a proof on testnet (**evening checkpoint**; if missed, lower depth and coupons 5 → 3)
 - [x] **Uğur** Testnet accounts: relayer, two organizations, two markets, registration center; Circle testnet USDC bought on the testnet DEX (`scripts/setup-demo.sh`)
-- [ ] **Nazan** Measure proving time for the circuit on a real phone in the browser (snarkjs)
+- [x] **Uğur** Measure proving time on a real phone in the browser: **3.2 s** (Android, Samsung Internet, 27 Dec)
 - [ ] **Both** Register on DoraHacks and confirm the deadline there
 
 ## 28 Dec
