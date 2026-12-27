@@ -1,4 +1,4 @@
-# Contributing to Adil
+# Contributing to Evenhand
 
 Setup and who owns what: [docs/TEAM.md](docs/TEAM.md). Design: [docs/TECHNICAL.md](docs/TECHNICAL.md).
 

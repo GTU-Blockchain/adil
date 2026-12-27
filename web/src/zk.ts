@@ -1,6 +1,6 @@
 // Loaded on demand: snarkjs + circomlibjs are ~5 MB.
 import * as snarkjs from 'snarkjs'
-import { buildTree, commitmentHash, couponInput, leafHash } from '../../circuits/js/adil.mjs'
+import { buildTree, commitmentHash, couponInput, leafHash } from '../../circuits/js/evenhand.mjs'
 import { type DemoConfig, api, currentPeriod } from './api'
 import type { Household } from './household'
 

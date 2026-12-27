@@ -29,7 +29,7 @@ export default function App() {
     <main>
       <header>
         <a href="#" className="brand">
-          Adil
+          Evenhand
         </a>
         <span className="muted small">testnet demo</span>
       </header>

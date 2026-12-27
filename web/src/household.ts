@@ -1,5 +1,6 @@
 // The household's own data, kept only on this phone. shortcut: localStorage; a real app needs the
 // platform keystore. No backup on purpose: a lost phone re-registers (valid from the next week).
+// Old key kept on purpose: renaming it would forget phones already registered.
 const KEY = 'adil.household'
 
 export type Household = {

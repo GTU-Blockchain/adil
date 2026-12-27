@@ -1,8 +1,8 @@
 {
-  "name": "adil",
+  "name": "evenhand",
   "version": "0.1.0",
   "private": true,
-  "description": "Adil monorepo (Circom circuit, Soroban contracts, Node relayer, React web)",
+  "description": "Evenhand monorepo (Circom circuit, Soroban contracts, Node relayer, React web)",
   "scripts": {
     "install:all": "npm --prefix relayer install && npm --prefix web install && npm --prefix circuits install",
     "dev:relayer": "npm --prefix relayer run dev",

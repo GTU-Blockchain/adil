@@ -4,7 +4,7 @@ Coupon spending circuit (Circom 2.2, Groth16, BN254). Design: [`../docs/TECHNICA
 
 - `src/coupon.circom`: `Coupon(DEPTH, MAX)` and Merkle inclusion
 - `src/main.circom`: `Coupon(10, 5)`: 1024 households, up to 5 coupons per proof, 4,659 constraints (`--O2`)
-- `js/adil.mjs`: **the only place outside the circuit that hashes.** Registration script and phone import it
+- `js/evenhand.mjs`: **the only place outside the circuit that hashes.** Registration script and phone import it
 - `test/`: valid spends and every rejection case (`npm test`)
 
 ```bash
@@ -14,10 +14,10 @@ npm run build               # compile + demo trusted setup -> build/
 node scripts/fixture.mjs    # prove a demo spend, write the contract test fixture
 ```
 
-## Using `js/adil.mjs` (registration script, phone)
+## Using `js/evenhand.mjs` (registration script, phone)
 
 ```js
-import { commitmentHash, leafHash, buildTree, couponInput, DEPTH, MAX } from '../circuits/js/adil.mjs'
+import { commitmentHash, leafHash, buildTree, couponInput, DEPTH, MAX } from '../circuits/js/evenhand.mjs'
 
 const commitment = await commitmentHash(secret)        // phone -> registration center; the secret stays on the phone
 const leaf = await leafHash(commitment, N, activeFrom) // registration center, with the N it decides
