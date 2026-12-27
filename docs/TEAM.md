@@ -4,7 +4,7 @@ Two people, split by folder so we rarely touch the same files. Tasks: [`TODO.md`
 
 |  | Track A: proof and money | Track B: everything around it |
 | --- | --- | --- |
-| Who | _TBD_ | _TBD_ |
+| Who | **Uğur** (`@ugurkrca`) | **Nazan** (`@NazanErtekin`) |
 | Folders | `circuits/`, `contracts/` | `relayer/`, `web/`, `scripts/` |
 | Owns | Circuit, verifier, Consortium contract, contract tests, testnet deploy | Testnet accounts, registration script, relayer, phone + market screens, README, demo video |
 
