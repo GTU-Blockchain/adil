@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Command-line end to end on testnet with the demo fixture proof (Ayşe, 3 coupons, merchant 7):
 # test token -> two orgs + market -> Consortium -> root -> allowances -> redeem (18 + 12) -> replay rejected.
-# Identities live in ~/.config/stellar (never in the repo). Run from contracts/: ./scripts/e2e-testnet.sh
+# SKIP_REDEEM=1 stops before redeem. Identities live in ~/.config/stellar (never in the repo). Run from contracts/: ./scripts/e2e-testnet.sh
 # shortcut: uses our own TUSDC test token, not Circle testnet USDC; switch the asset once the demo accounts hold USDC.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -48,6 +48,9 @@ LEDGER=$(curl -s -X POST https://soroban-testnet.stellar.org -H 'Content-Type: a
 for org in adil-org1 adil-org2; do
   quiet stellar contract invoke --id "$TOKEN" --source "$org" "${NET[@]}" --send=yes -- approve --from "$org" --spender "$CID" --amount 5000000000 --live_until_ledger $((LEDGER + 500000)) >/dev/null
 done
+
+# SKIP_REDEEM=1: stop here, leaving a fresh consortium for the relayer / web to redeem against.
+if [ -n "${SKIP_REDEEM:-}" ]; then echo "ready: CONSORTIUM_CONTRACT_ID=$CID"; exit 0; fi
 
 bal() { stellar contract invoke --id "$TOKEN" --source adil-deployer "${NET[@]}" --send=no -- balance --id "$1" 2>/dev/null | tr -d '"'; }
 
