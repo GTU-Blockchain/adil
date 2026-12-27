@@ -9,6 +9,7 @@ export type Household = {
   activeFrom?: number
   used: Record<string, number[]> // period -> coupon indexes spent
   last?: { proof: unknown; publicSignals: string[] } // for the demo's "send it again" step
+  passkeyId?: string // set when payments need a passkey confirmation
 }
 
 export const loadHousehold = (): Household | null => JSON.parse(localStorage.getItem(KEY) ?? 'null')

@@ -40,11 +40,11 @@ npm run install:all
 scripts/setup-demo.sh            # testnet accounts, USDC, deploy, allowances, 25 fake households
 cp relayer/.env.example relayer/.env   # put adil-relayer's key (stellar keys show adil-relayer) and the consortium id
 npm run dev:relayer              # :8787
-npm --prefix web run dev -- --host   # open the printed Network URL on the phone and the laptop
+npm --prefix web run dev -- --host   # HTTPS (self-signed: accept the warning once); relayer proxied at /api
 node scripts/smoke-testnet.mjs   # the whole story against the relayer, as a phone
 ```
 
-Market screen: `http://<laptop-ip>:5173/#market?m=1`. Phone: `http://<laptop-ip>:5173/#phone`. Approve a phone's registration: `node scripts/register.mjs approve 4`.
+Market screen: `https://<laptop-ip>:5173/#market?m=1`. Phone: `https://<laptop-ip>:5173/#phone`. Approve a phone's registration: `node scripts/register.mjs approve 4`.
 
 ## Architecture
 
@@ -94,6 +94,7 @@ Market screen: `http://<laptop-ip>:5173/#market?m=1`. Phone: `http://<laptop-ip>
 - **Amounts are multiples of 10 USDC.** No conversion to local currency, no refunds.
 - **Week boundary:** a proof made just before the week changes is rejected; the phone makes a new one.
 - **Cryptography:** BN254 gives about 100 bits of security (circomlibjs warns about this); we use it because Stellar verifies BN254 natively. The trusted setup is a demo setup made on one machine. The contracts are not audited.
+- **Passkey is a local check:** it confirms the payment on the phone (fingerprint, face or screen lock); the relayer and contract don't verify it.
 - **Demo shortcuts:** the household secret is in the browser's localStorage; the registry is a JSON file shared by the relayer and the registration script; the relayer runs on a laptop.
 
 ## What is real and what is simulated

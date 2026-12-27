@@ -1,5 +1,6 @@
-// Relayer client. API: docs/relayer-api.md. Default: same host as the page, port 8787 (phone on the LAN).
-export const RELAYER = import.meta.env.VITE_RELAYER_URL ?? `${location.protocol}//${location.hostname}:8787`
+// Relayer client. API: docs/relayer-api.md. In dev the relayer sits behind the page's own origin at /api
+// (vite proxy); a deployed build sets VITE_RELAYER_URL.
+export const RELAYER = import.meta.env.VITE_RELAYER_URL ?? '/api'
 export const EXPLORER = 'https://stellar.expert/explorer/testnet/tx/'
 
 export type DemoConfig = {

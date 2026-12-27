@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ApiError, type DemoConfig, EXPLORER, api, currentPeriod, split, usdc } from './api'
 import { type Household, forgetHousehold, freeCoupons, loadHousehold, randomSecret, saveHousehold } from './household'
+import { confirmWithPasskey, createPasskey, passkeySupported } from './passkey'
 
 const zk = () => import('./zk')
 
@@ -19,11 +20,17 @@ const MESSAGES: Record<string, string> = {
   PAYMENT_FAILED: "An organization couldn't pay (its allowance ran out). Nothing was paid.",
 }
 const describe = (e: unknown) =>
-  e instanceof ApiError ? (MESSAGES[e.code] ?? e.message) : e instanceof Error ? e.message : String(e)
+  e instanceof DOMException && e.name === 'NotAllowedError'
+    ? 'Payment not confirmed.'
+    : e instanceof ApiError ? (MESSAGES[e.code] ?? e.message) : e instanceof Error ? e.message : String(e)
 
 export function Phone({ config, merchantId, count }: { config: DemoConfig; merchantId?: number; count?: number }) {
   const [h, setH] = useState<Household | null>(loadHousehold)
   const [step, setStep] = useState<Step>({ kind: 'idle' })
+  const [canPasskey, setCanPasskey] = useState(false)
+  useEffect(() => {
+    passkeySupported().then(setCanPasskey)
+  }, [])
   const update = (next: Household) => {
     saveHousehold(next)
     setH(next)
@@ -55,8 +62,12 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
 
   async function pay(ks: number[]) {
     if (!h || merchantId === undefined) return
-    setStep({ kind: 'working', label: 'Making the proof on this phone…' })
     try {
+      if (h.passkeyId) {
+        setStep({ kind: 'working', label: 'Confirm with your fingerprint, face or screen lock…' })
+        await confirmWithPasskey(h.passkeyId)
+      }
+      setStep({ kind: 'working', label: 'Making the proof on this phone…' })
       const { proof, publicSignals, ms } = await (await zk()).prove(h, config, merchantId, ks)
       setStep({ kind: 'working', label: 'Sending…' })
       const period = currentPeriod(config)
@@ -74,6 +85,16 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
       }
     } catch (e) {
       setStep({ kind: 'error', message: describe(e) })
+    }
+  }
+
+  async function addPasskey() {
+    if (!h) return
+    try {
+      update({ ...h, passkeyId: await createPasskey() })
+      setStep({ kind: 'idle' })
+    } catch (e) {
+      setStep({ kind: 'error', message: e instanceof DOMException ? 'Passkey was not created.' : describe(e) })
     }
   }
 
@@ -128,6 +149,15 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
           {free.length} of {h.N} coupons left
         </p>
         {period < h.activeFrom! && <p className="muted">Your registration starts next week.</p>}
+        {h.passkeyId ? (
+          <p className="muted small">Payments are confirmed with your passkey.</p>
+        ) : (
+          canPasskey && (
+            <button className="secondary" onClick={addPasskey} disabled={step.kind === 'working'}>
+              Confirm payments with fingerprint or face
+            </button>
+          )
+        )}
       </section>
 
       {step.kind === 'paid' ? (

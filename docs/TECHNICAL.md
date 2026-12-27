@@ -64,6 +64,7 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 - Two screens: household phone (`/#phone`) and market (`/#market`).
 - The household secret is generated randomly on the phone, not derived from a passkey. No backup: if the phone is lost, the household registers again; the new registration is valid from the next week (`activeFrom`).
 - Proofs are made in the browser with snarkjs: 3.2 s on an Android phone.
+- **Passkey (stage B, built):** optional, offered after approval. When on, every payment needs a WebAuthn user-verification (fingerprint, face or screen lock) before the proof is made. Local gate only; the secret is not derived from it. Needs HTTPS, so the dev server uses a self-signed cert and proxies the relayer at `/api`.
 
 ## Scope order
 
