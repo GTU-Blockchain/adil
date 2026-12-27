@@ -2,7 +2,23 @@
 
 Soroban workspace (Rust, soroban-sdk 30). Design: [`../docs/TECHNICAL.md`](../docs/TECHNICAL.md#contracts-contracts-rust-soroban).
 
-- `verifier/`: from [soroban-examples `groth16_verifier/contracts/bn254_verifier`](https://github.com/stellar/soroban-examples/tree/main/groth16_verifier)
-- `consortium/`: roots, market table, `redeem`, split `transfer_from`
+- `verifier/`: Groth16 verifier on BN254, from [soroban-examples `bn254_verifier`](https://github.com/stellar/soroban-examples/tree/main/groth16_verifier), with the `vk_x` loop replaced by one `g1_msm` (Yardstick)
+- `consortium/`: roots, market table, `redeem`, split `transfer_from` (not built yet)
 
-Not built yet. When you add `Cargo.toml` (workspace) here, CI runs `cargo test` in this folder from then on.
+```bash
+cargo test                 # includes a real snarkjs (circom, BN254) proof: verifier/tests/circom.rs
+stellar contract build
+```
+
+## snarkjs → contract
+
+No conversion beyond byte layout: G1 = `x‖y`, G2 = `x.c1‖x.c0‖y.c1‖y.c0` (snarkjs JSON gives `[c0, c1]`), each 32-byte big-endian; public inputs as decimal `u256`. `scripts/to-cli-args.mjs` does it for `stellar contract invoke`; the relayer needs the same mapping.
+
+Regenerate the circom fixture: `cd verifier/tests/data/circom/auxiliary && ./generate.sh`
+
+## Testnet
+
+| What | Value |
+| --- | --- |
+| Verifier (format check deploy) | `CBDQJFHVXVOQBXZ3N2BYFSRYK2WWIJRVF3L4QP7L2EFBSQR4I6K2JUKJ` |
+| circom proof verified (`true`) | [8b4261af…](https://stellar.expert/explorer/testnet/tx/8b4261afb03e352e85761a9931397354764ebd13f46593fd77b65558d15a8342) |
