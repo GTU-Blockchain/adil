@@ -31,5 +31,5 @@ Split: [`TEAM.md`](./TEAM.md). Uğur = circuit + contracts, Nazan = relayer + we
 
 - [ ] **Uğur** Final deploy, contract IDs and tx hashes into README
 - [ ] **Both** End-to-end test of the demo script (`README.md` → Demo)
-- [ ] **Nazan** README: Why blockchain, known limitations, what's mocked, WFP $35M figure with its source link next to it
+- [x] **Uğur** README: Why blockchain, known limitations, what is simulated, WFP figure with its source (US$270M up to 2025; the $35M figure could not be verified)
 - [ ] **Both** Demo video (2–3 min), submit by 21:00 TR
