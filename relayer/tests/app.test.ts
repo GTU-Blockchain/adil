@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test, vi } from 'vitest'
 import { createApp } from '../src/app.js'
-import { RedeemError, mapSimulationError } from '../src/stellar.js'
+import { RedeemError, mapSimulationError, serialize } from '../src/stellar.js'
 
 const fixture = (f: string) => JSON.parse(readFileSync(new URL(`../../contracts/verifier/tests/data/adil/${f}`, import.meta.url), 'utf8'))
 const body = { proof: fixture('proof.json'), publicSignals: fixture('public.json') }
@@ -32,6 +32,13 @@ describe('POST /redeem', () => {
     expect(redeem).not.toHaveBeenCalled()
   })
 
+  test('rejects oversized bodies', async () => {
+    const redeem = vi.fn()
+    const res = await post(createApp({ redeem }), { ...body, junk: 'x'.repeat(20_000) })
+    expect(res.status).toBe(413)
+    expect(redeem).not.toHaveBeenCalled()
+  })
+
   test('contract errors become 400 with their code', async () => {
     const redeem = vi.fn().mockRejectedValue(new RedeemError('NULLIFIER_USED', 'contract error #10'))
     const res = await post(createApp({ redeem }), body)
@@ -59,4 +66,23 @@ describe('mapSimulationError', () => {
   ])('%s -> %s', (msg, code) => {
     expect(mapSimulationError(msg).code).toBe(code)
   })
+})
+
+test('serialize runs one call at a time and survives failures', async () => {
+  let running = 0
+  let maxRunning = 0
+  const order: number[] = []
+  const fn = serialize(async (n: number) => {
+    running++
+    maxRunning = Math.max(maxRunning, running)
+    await new Promise((r) => setTimeout(r, 5))
+    running--
+    order.push(n)
+    if (n === 2) throw new Error('boom')
+    return n
+  })
+  const results = await Promise.allSettled([fn(1), fn(2), fn(3)])
+  expect(maxRunning).toBe(1)
+  expect(order).toEqual([1, 2, 3])
+  expect(results.map((r) => r.status)).toEqual(['fulfilled', 'rejected', 'fulfilled'])
 })

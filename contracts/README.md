@@ -22,9 +22,13 @@ Regenerate the circom fixture: `cd verifier/tests/data/circom/auxiliary && ./gen
 
 | What | Value |
 | --- | --- |
-| Verifier (format check deploy) | `CBDQJFHVXVOQBXZ3N2BYFSRYK2WWIJRVF3L4QP7L2EFBSQR4I6K2JUKJ` |
+| Verifier (standalone, format check) | `CBDQJFHVXVOQBXZ3N2BYFSRYK2WWIJRVF3L4QP7L2EFBSQR4I6K2JUKJ` |
 | `a*b=c` format check verified (`true`) | [8b4261af…](https://stellar.expert/explorer/testnet/tx/8b4261afb03e352e85761a9931397354764ebd13f46593fd77b65558d15a8342) |
 | Real Adil proof (Ayşe, 3 coupons) verified (`true`) | [03345826…](https://stellar.expert/explorer/testnet/tx/033458264d7f55421c5a84a91007942c0d0f912cdad1d75fb3a09d43589efc1a) |
-| Consortium (e2e, TUSDC test token) | `CBK2ZKSOTHLD3H76XNZRTSUFJZ55IJF6EYER4SW5NP4U73E3EOTFJXEC` |
-| 3 coupons: 18 + 12 → market, one tx | [e6df037d…](https://stellar.expert/explorer/testnet/tx/e6df037d2573cc74ed298068d02a3686e33804b281c278678ca8e7bb5f84c4cb) |
+| Consortium (fixed, e2e, TUSDC test token) | `CD5WBUU7Y5LXWY62ISZMMLZ7J2KHWXNOUHXLPEBK3LQFODHWX6WEXX5D` |
+| 3 coupons: 18 + 12 → market, one tx | [4f9c93ff…](https://stellar.expert/explorer/testnet/tx/4f9c93ff7e6e713811501c8663998b056c38c68ebe8e99265ca5d21ed0fdd906) |
 | Same proof again | rejected, `NullifierUsed (#10)` |
+| Nullifiers + r (aliasing attack) | rejected, `BadInputs (#2)` |
+| Via relayer, two requests at once | [one paid](https://stellar.expert/explorer/testnet/tx/6b26f53fbddb07e5448f2c0704abeaf87a658b87e4cb639d7683be866836bafc), the other `NULLIFIER_USED` |
+
+Consortiums deployed before the review fix (`CBK2ZKSO…`, `CCQBTUIF…`) accept aliased nullifiers (double spend). Don't use them.

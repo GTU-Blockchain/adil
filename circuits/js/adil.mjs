@@ -53,7 +53,12 @@ export async function buildTree(leaves, depth = DEPTH) {
 
 // Circuit input for spending coupons `ks` (sorted, unique, each < N). Unused slots get k = 0, nullifier = 0.
 export async function couponInput({ secret, N, activeFrom, tree, index, category, period, consortiumId, merchantId, ks }) {
+  // Same rules as the circuit, so the phone gets a clear error instead of a failed witness.
   if (ks.length < 1 || ks.length > MAX) throw new Error(`spend 1..${MAX} coupons`)
+  ks.forEach((k, i) => {
+    if (!Number.isInteger(k) || k < 0 || k >= N) throw new Error(`coupon ${k} is not below N=${N}`)
+    if (i > 0 && k <= ks[i - 1]) throw new Error('coupons must be sorted and unique')
+  })
   const k = [...ks, ...Array(MAX - ks.length).fill(0)]
   const nullifier = []
   for (let i = 0; i < MAX; i++) {

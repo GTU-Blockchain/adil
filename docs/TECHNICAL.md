@@ -26,10 +26,10 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 
 ### Verifier
 
-- Adapted from [`soroban-examples/groth16_verifier/contracts/bn254_verifier`](https://github.com/stellar/soroban-examples/tree/main/groth16_verifier). It uses the X-Ray host functions (`g1_mul`, `g1_add`, `pairing_check`).
-- The example uses soroban-sdk 28; we upgrade it to 30.
-- Its fixtures come from gnark. Convert snarkjs output (`proof.json`, `verification_key.json`) to that format. **Watch the G2 coordinate order (c0/c1).**
-- Replace the `g1_mul` + `g1_add` loop in `vk_x` with one `g1_msm` call (Yardstick, P26). Cheaper for 11 public inputs. If it doesn't make it, drop Yardstick from the README.
+- **Built.** Adapted from [`soroban-examples/groth16_verifier/contracts/bn254_verifier`](https://github.com/stellar/soroban-examples/tree/main/groth16_verifier), on soroban-sdk 30. X-Ray host functions (`g1_add`, `pairing_check`).
+- snarkjs output needs only a byte layout, no format conversion: G2 is `x.c1‖x.c0‖y.c1‖y.c0` (snarkjs JSON gives `[c0, c1]`). Reference: `contracts/scripts/to-cli-args.mjs`.
+- `vk_x` uses one `g1_msm` call (Yardstick, P26) instead of a `g1_mul` + `g1_add` loop.
+- `verify()` does **not** check that public inputs are canonical (`Bn254Fr` reduces mod r). Callers that key storage on inputs must check `< r` themselves, as the Consortium does.
 
 ### Consortium (single main contract)
 
@@ -37,8 +37,9 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 - Stores **one** valid root (decided): the registration center signs `set_root`; a new root invalidates the old one at once, which is how a revoked registration stops working. Phones refetch their path after a root change.
 - Config is fixed in the constructor: registrar, token, organizations with shares (must total 100%), approved markets (`merchantId → address`), coupon value, category, consortium id, period origin and length. Constructor also stores the verification key.
 - The split and coupon value change only with every organization's signature. There's no update function.
-- `redeem` does these checks itself, in this order:
-  1. `root` is in the valid root set.
+- `redeem` does these checks itself, in this order (step 0 was added after review):
+  0. Every public input is canonical (`< r`). Otherwise `n` and `n + r` would verify with one proof but be different nullifier keys: a double spend. Test: `nullifier_plus_field_modulus_cannot_double_spend`.
+  1. `root` equals the current root.
   2. `category` and `consortiumId` equal the contract's own values.
   3. Computes `period` from the ledger timestamp and compares.
   4. Looks up `merchantId` in the approved market table and takes the market address from there.
@@ -53,7 +54,8 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 
 ## Relayer (`relayer/`: Node, TypeScript, Hono)
 
-- Submits the household's `redeem` tx from our own testnet account and pays the fee.
+- **Built.** Submits the household's `redeem` tx from our own testnet account (`adil-relayer`) and pays the fee.
+- Validates input before any network call, simulates first (free), submits one tx at a time (one account, one sequence number).
 - The secret key lives only on the server (`relayer/.env`), never in the repo.
 - API: [`relayer-api.md`](./relayer-api.md).
 

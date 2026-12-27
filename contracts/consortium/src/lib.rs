@@ -4,7 +4,7 @@
 //! Design and the order of the `redeem` checks: docs/TECHNICAL.md.
 
 use soroban_sdk::{
-    Address, Env, Map, U256, Vec, contract, contracterror, contractevent, contractimpl,
+    Address, Bytes, Env, Map, U256, Vec, contract, contracterror, contractevent, contractimpl,
     contracttype, crypto::bn254::Bn254Fr, token,
 };
 use verifier::{Proof, VerificationKey};
@@ -20,6 +20,11 @@ const NULLIFIERS: u32 = 6;
 pub const MAX_COUPONS: u32 = 5;
 const PUBLIC_INPUTS: u32 = NULLIFIERS + MAX_COUPONS;
 const BPS: u32 = 10_000;
+/// BN254 scalar field modulus r, big-endian.
+const FR_MODULUS: [u8; 32] = [
+    0x30, 0x64, 0x4e, 0x72, 0xe1, 0x31, 0xa0, 0x29, 0xb8, 0x50, 0x45, 0xb6, 0x81, 0x81, 0x58, 0x5d,
+    0x28, 0x33, 0xe8, 0x48, 0x79, 0xb9, 0x70, 0x91, 0x43, 0xe1, 0xf5, 0x93, 0xf0, 0x00, 0x00, 0x01,
+];
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
@@ -109,6 +114,8 @@ impl Consortium {
     pub fn set_root(env: Env, root: U256) {
         config(&env).registrar.require_auth();
         env.storage().instance().set(&DataKey::Root, &root);
+        let max_ttl = env.storage().max_ttl();
+        env.storage().instance().extend_ttl(max_ttl, max_ttl);
         RootSet { root }.publish(&env);
     }
 
@@ -132,6 +139,12 @@ impl Consortium {
     /// `public_inputs` is snarkjs `publicSignals` as-is. Returns the amount paid.
     pub fn redeem(env: Env, proof: Proof, public_inputs: Vec<U256>) -> Result<i128, Error> {
         if public_inputs.len() != PUBLIC_INPUTS {
+            return Err(Error::BadInputs);
+        }
+        // Every input must be canonical (< r). Bn254Fr::from_u256 reduces mod r, so n and n + r would
+        // verify with the same proof while being different nullifier keys: a double spend.
+        let modulus = U256::from_be_bytes(&env, &Bytes::from_array(&env, &FR_MODULUS));
+        if public_inputs.iter().any(|v| v >= modulus) {
             return Err(Error::BadInputs);
         }
         let cfg = config(&env);
@@ -158,7 +171,7 @@ impl Consortium {
         let merchant_id = u32::try_from(small(MERCHANT_ID)?).map_err(|_| Error::UnknownMerchant)?;
         let merchant = cfg.merchants.get(merchant_id).ok_or(Error::UnknownMerchant)?;
         // 5. count, and nullifier shape: first `count` non-zero and distinct, the rest zero
-        let count = small(COUNT)? as u32;
+        let count = u32::try_from(small(COUNT)?).map_err(|_| Error::BadCount)?;
         if count == 0 || count > MAX_COUPONS {
             return Err(Error::BadCount);
         }

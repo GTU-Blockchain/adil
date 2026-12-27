@@ -217,3 +217,37 @@ fn shares_must_add_up_to_100_percent() {
     }));
     assert!(result.is_err());
 }
+
+// BN254 scalar field modulus r. Bn254Fr::from_u256 reduces mod r, so n and n + r verify the same.
+const R: &str = "21888242871839275222246405745257275088548364400416034343698204186575808495617";
+
+#[test]
+fn nullifier_plus_field_modulus_cannot_double_spend() {
+    let s = setup();
+    s.client.redeem(&s.proof, &s.inputs);
+
+    let r = U256::from_be_bytes(&s.env, &soroban_sdk::Bytes::from_slice(&s.env, &common_r_bytes()));
+    let mut aliased = s.inputs.clone();
+    for i in 6..9 {
+        aliased.set(i, aliased.get(i).unwrap().add(&r));
+    }
+    assert_eq!(s.client.try_redeem(&s.proof, &aliased), Err(Ok(Error::BadInputs)));
+    assert_eq!(s.usdc.balance(&s.merchant), 30 * USDC);
+}
+
+#[test]
+fn non_canonical_root_is_rejected() {
+    let s = setup();
+    let r = U256::from_be_bytes(&s.env, &soroban_sdk::Bytes::from_slice(&s.env, &common_r_bytes()));
+    let mut aliased = s.inputs.clone();
+    aliased.set(0, aliased.get(0).unwrap().add(&r));
+    assert!(s.client.try_redeem(&s.proof, &aliased).is_err());
+    assert_no_money_moved(&s);
+}
+
+fn common_r_bytes() -> [u8; 32] {
+    use ark_ff::{BigInteger, PrimeField};
+    use std::str::FromStr;
+    let r = <ark_bn254::Fr as PrimeField>::BigInt::from_str(R).unwrap();
+    r.to_bytes_be().try_into().unwrap()
+}
