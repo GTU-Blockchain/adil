@@ -35,6 +35,7 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
   const [h, setH] = useState<Household | null>(loadHousehold)
   const [step, setStep] = useState<Step>({ kind: 'idle' })
   const [canPasskey, setCanPasskey] = useState(false)
+  const [askForget, setAskForget] = useState(false)
   useEffect(() => {
     passkeySupported().then(setCanPasskey)
   }, [])
@@ -253,19 +254,30 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
         <button className="secondary" onClick={sendAgain} disabled={!h.last || step.kind === 'working'}>
           Send the last payment again
         </button>
-        <button
-          className="secondary"
-          onClick={() => {
-            if (confirm('Forget this phone? You would need to register again.')) {
-              forgetHousehold()
-              setH(null)
-              setStep({ kind: 'idle' })
-              leavePayment()
-            }
-          }}
-        >
-          Forget this phone
-        </button>
+        {/* Asked on the page, not with confirm(): browsers can block dialogs, and then the button did nothing. */}
+        {askForget ? (
+          <>
+            <p className="warn">Forget this phone? You would need to register again.</p>
+            <button
+              onClick={() => {
+                forgetHousehold()
+                setH(null)
+                setAskForget(false)
+                setStep({ kind: 'idle' })
+                leavePayment()
+              }}
+            >
+              Yes, forget it
+            </button>
+            <button className="secondary" onClick={() => setAskForget(false)}>
+              Keep it
+            </button>
+          </>
+        ) : (
+          <button className="secondary" onClick={() => setAskForget(true)} disabled={step.kind === 'working'}>
+            Forget this phone
+          </button>
+        )}
       </details>
     </>
   )
