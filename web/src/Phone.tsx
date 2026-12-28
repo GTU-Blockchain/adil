@@ -19,6 +19,13 @@ const MESSAGES: Record<string, string> = {
   INVALID_PROOF: 'Rejected by the contract: the proof is not valid.',
   PAYMENT_FAILED: "An organization couldn't pay (its allowance ran out). Nothing was paid.",
 }
+// The market's link is for one payment. Once it's used, take it out of the address, or a reload offers it again.
+const dropLink = () => history.replaceState(null, '', '#phone')
+const leavePayment = () => {
+  dropLink()
+  dispatchEvent(new HashChangeEvent('hashchange')) // replaceState doesn't fire it; App reads the route from it
+}
+
 const describe = (e: unknown) =>
   e instanceof DOMException && e.name === 'NotAllowedError'
     ? 'Payment not confirmed.'
@@ -87,7 +94,10 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
       try {
         const r = await api.redeem({ proof, publicSignals })
         // Pending may never land, so don't count the coupons as used: if it did, the contract rejects them next time.
-        if (r.status !== 'pending') markUsed(ks)
+        if (r.status !== 'pending') {
+          markUsed(ks)
+          dropLink()
+        }
         const amount = r.amount ?? String(BigInt(config.couponValue) * BigInt(ks.length))
         setStep({ kind: 'paid', market: config.merchants[merchantId]?.name ?? 'Paid', txHash: r.txHash, amount, ms, pending: r.status === 'pending' })
       } catch (e) {
@@ -196,7 +206,7 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
           <button
             onClick={() => {
               setStep({ kind: 'idle' })
-              location.hash = '#phone'
+              leavePayment()
             }}
           >
             Done
@@ -249,6 +259,8 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
             if (confirm('Forget this phone? You would need to register again.')) {
               forgetHousehold()
               setH(null)
+              setStep({ kind: 'idle' })
+              leavePayment()
             }
           }}
         >
