@@ -108,6 +108,8 @@ Evenhand is running on Stellar testnet. Contract:
 
 The browser warns about the self-signed certificate: accept it once.
 
+  Start here  ${web('localhost')}   (a button for every screen)
+
   Household   ${web('localhost')}/#phone
   Market      ${web('localhost')}/#market?m=1
   Panel       ${web('localhost')}/#panel
