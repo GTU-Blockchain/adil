@@ -14,8 +14,8 @@
 body { margin: 0; }
 a { color: var(--accent); }
 main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; }
-.brand { font-weight: 700; font-size: 1.25rem; color: var(--ink); text-decoration: none; }
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.25rem; color: var(--ink); text-decoration: none; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
 h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
 p { margin: 0.5rem 0; }

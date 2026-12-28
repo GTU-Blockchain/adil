@@ -30,6 +30,7 @@ export default function App() {
     <main>
       <header>
         <a href="#" className="brand">
+          <img src="/favicon.svg" alt="" width="32" height="32" />
           Evenhand
         </a>
         <span className="muted small">testnet demo</span>
