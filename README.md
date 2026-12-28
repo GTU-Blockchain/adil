@@ -31,20 +31,32 @@ The chain sees that coupons were used and which market was paid, not which house
 
 The transactions are sent by our relayer, so the household's account never appears. A `redeem` uses ~32M CPU instructions for any coupon count; the fee is about 0.036 XLM per coupon, almost all of it rent for storing the spent coupons ([measured](docs/TECHNICAL.md#cost-of-redeem-measured-on-testnet-27-dec)). Demo video: _link_.
 
-## Run it
+## How to run
 
-Needs Node 24, Rust with `wasm32v1-none`, the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) and [circom](https://docs.circom.io/getting-started/installation/) (circuit tests only).
+Needs macOS or Linux, Node 24, Rust (`rustup target add wasm32v1-none`) and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli). No keys or environment variables to prepare.
 
 ```bash
-npm run install:all
-scripts/setup-demo.sh            # testnet accounts, USDC, deploy, allowances, 25 fake households
-cp relayer/.env.example relayer/.env   # put evenhand-relayer's key (stellar keys show evenhand-relayer) and the consortium id
-npm run dev:relayer              # :8787
-npm --prefix web run dev -- --host   # HTTPS (self-signed: accept the warning once); relayer proxied at /api
-node scripts/smoke-testnet.mjs   # the whole story against the relayer, as a phone
+npm run demo
 ```
 
-Market screen: `https://<laptop-ip>:5173/#market?m=1`. Organizations' panel: `https://<laptop-ip>:5173/#panel`. Phone: `https://<laptop-ip>:5173/#phone`. Approve a phone's registration: `node scripts/register.mjs approve 4`.
+The first run takes a few minutes: it installs packages, makes and funds testnet accounts, buys test USDC, deploys your own copy of the contract and writes `relayer/.env` (gitignored). After that it only starts the relayer and the web app. Ctrl+C stops both. Ports busy? `RELAYER_PORT=8790 WEB_PORT=5180 npm run demo`.
+
+**Check everything automatically**, in a second terminal: register, pay at two markets, run out of coupons, get a reused proof rejected.
+
+```bash
+node scripts/smoke-testnet.mjs
+```
+
+**Or try it yourself, no phone needed.** Accept the self-signed certificate warning once.
+
+1. Household: open `https://localhost:5173/#phone` and get a registration code.
+2. Registration center: run `node scripts/register.mjs approve 4` in a second terminal. The household now has 4 coupons a week.
+3. Market: open `https://localhost:5173/#market?m=1` in another tab. Open the link under the QR code in the same browser as step 1 and pay.
+4. Reuse: under **Demo tools**, press **Send the last payment again**. The contract rejects it.
+5. Limit: at market 2 (`#market?m=2`) pay with 1 coupon, then try once more. No coupons are left, so no proof can be made.
+6. Organizations: `https://localhost:5173/#panel` shows both balances and every payment, never the household.
+
+With a real phone on the same Wi-Fi, open both screens with the address `npm run demo` prints instead of `localhost`, and scan the QR code with the phone's camera app.
 
 ## Architecture
 
@@ -94,7 +106,7 @@ Market screen: `https://<laptop-ip>:5173/#market?m=1`. Organizations' panel: `ht
 - **Amounts are multiples of 10 USDC.** No conversion to local currency, no refunds.
 - **Week boundary:** a proof made just before the week changes is rejected; the phone makes a new one.
 - **Cryptography:** BN254 gives about 100 bits of security (circomlibjs warns about this); we use it because Stellar verifies BN254 natively. The trusted setup is a demo setup made on one machine. The contracts are not audited.
-- **Passkey is a local check:** it confirms the payment on the phone (fingerprint, face or screen lock); the relayer and contract don't verify it.
+- **Passkey is a local check:** it confirms the payment on the phone (fingerprint, face or screen lock); the relayer and contract don't verify it. Browsers don't allow passkeys on a bare IP address, so it doesn't work when a phone opens the demo by the laptop's IP.
 - **Demo shortcuts:** the household secret is in the browser's localStorage; the registry is a JSON file shared by the relayer and the registration script; the relayer runs on a laptop.
 
 ## What is real and what is simulated
