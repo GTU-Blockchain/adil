@@ -56,3 +56,8 @@ select { font: inherit; padding: 0.4rem; border-radius: 8px; border: 1px solid v
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.75rem; margin: 0.5rem 0; }
 .stats dt { color: var(--muted); font-size: 0.85rem; }
 .stats dd { margin: 0.15rem 0 0; font-size: 1.15rem; font-weight: 600; }
+/* Two columns, the second against the right edge. */
+.stats.pair { grid-template-columns: 1fr 1fr; }
+.stats.pair div:nth-child(2) { text-align: right; }
+.stats .wide { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.stats .wide dd { margin: 0; }

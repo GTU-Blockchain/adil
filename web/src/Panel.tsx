@@ -70,18 +70,18 @@ export function Panel({ config }: { config: DemoConfig }) {
             <h2>
               {o.name} <span className="muted small">pays {o.shareBps / 100}%</span>
             </h2>
-            <dl className="stats">
+            <dl className="stats pair">
               <div>
                 <dt>Balance</dt>
                 <dd>{f ? fmt(f.balance) : '…'}</dd>
               </div>
               <div>
-                <dt>Contract may still pull</dt>
-                <dd>{f ? fmt(f.allowance) : '…'}</dd>
-              </div>
-              <div>
                 <dt>Paid</dt>
                 <dd>{fmt(paidBy[i]!.amount)}</dd>
+              </div>
+              <div className="wide">
+                <dt>Contract may still pull</dt>
+                <dd>{f ? fmt(f.allowance) : '…'}</dd>
               </div>
             </dl>
           </section>
