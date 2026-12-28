@@ -5,7 +5,7 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 ## Flow
 
 1. **Agreement:** Two aid organizations agree on the coupon value (10 USDC), the split (60% / 40%) and the approved markets. Each gives the Consortium contract a capped SEP-41 `approve` allowance. The money stays in their own accounts.
-2. **Registration:** The phone makes a random secret and gives the registration center only `commitment = Poseidon(secret)`. The center decides the weekly coupon count `N` and computes the leaf itself. Only the Merkle root of the leaves goes on chain.
+2. **Registration:** The phone makes a random secret and gives the registration center (the "approver" in the README) only `commitment = Poseidon(secret)`. The center decides the weekly coupon count `N` and computes the leaf itself. Only the Merkle root of the leaves goes on chain.
 3. **Spend:** The household scans the market's QR on their phone and confirms. One proof spends up to 5 coupons.
 4. **Split payment:** A 30 USDC purchase pays 18 USDC from organization 1 and 12 USDC from organization 2 to the market in one transaction. If either transfer fails, neither happens.
 5. **Limit:** Once the coupons run out, the phone can't make a valid proof. A coupon sent a second time is rejected by the contract.
