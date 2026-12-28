@@ -1,6 +1,9 @@
-<img src="web/public/favicon.svg" alt="Evenhand logo: a coin made of two clasped hands" width="96">
-
-# Evenhand
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/evenhand-logo-dark.svg">
+    <img src="docs/assets/evenhand-logo.svg" alt="Evenhand" width="380">
+  </picture>
+</h1>
 
 Aid organizations pay a household's aid **together, under one shared limit**, without sharing beneficiary lists and without pooling their money.
 
