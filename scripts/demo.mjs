@@ -1,8 +1,8 @@
 // One command for the whole demo: npm run demo
 //   first run: installs packages, sets up testnet accounts and contracts, writes relayer/.env
-//   every run: starts the relayer and the web app, prints what to open. Ctrl+C stops both.
+//   every run: starts the relayer, the web app and the approval page, prints what to open. Ctrl+C stops all.
 //   npm run demo -- --fresh   new contract and empty registry (phones have to register again)
-// Ports: RELAYER_PORT (8787) and WEB_PORT (5173).
+// Ports: RELAYER_PORT (8787), WEB_PORT (5173) and APPROVE_PORT (8788).
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
@@ -14,6 +14,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const at = (path) => root + path
 const RELAYER_PORT = process.env.RELAYER_PORT ?? '8787'
 const WEB_PORT = process.env.WEB_PORT ?? '5173'
+const APPROVE_PORT = process.env.APPROVE_PORT ?? '8788'
 const fail = (msg) => {
   console.error(`\n${msg}`)
   process.exit(1)
@@ -29,7 +30,7 @@ const portFree = (port) =>
   })
 
 if (Number(process.versions.node.split('.')[0]) < 24) fail(`Node 24 or newer is needed (this is ${process.version}).`)
-for (const [port, name] of [[RELAYER_PORT, 'RELAYER_PORT'], [WEB_PORT, 'WEB_PORT']]) {
+for (const [port, name] of [[RELAYER_PORT, 'RELAYER_PORT'], [WEB_PORT, 'WEB_PORT'], [APPROVE_PORT, 'APPROVE_PORT']]) {
   if (!(await portFree(port))) fail(`Port ${port} is busy. Is the demo already running? Otherwise: ${name}=<other port> npm run demo`)
 }
 
@@ -73,8 +74,8 @@ process.on('SIGINT', () => stop(0))
 process.on('SIGTERM', () => stop(0))
 
 // Own process group each, so stopping npm also stops what it started.
-function start(name, args, env) {
-  const child = spawn('npm', args, { cwd: root, env: { ...process.env, ...env }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
+function start(name, cmd, args, env) {
+  const child = spawn(cmd, args, { cwd: root, env: { ...process.env, ...env }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
   children.push(child)
   let log = ''
   for (const stream of [child.stdout, child.stderr]) stream.on('data', (d) => (log = (log + d).slice(-4000)))
@@ -93,10 +94,12 @@ async function waitFor(name, url) {
   stop(1)
 }
 
-console.log('== starting relayer and web')
-start('relayer', ['--prefix', 'relayer', 'run', 'dev'], { PORT: RELAYER_PORT })
+console.log('== starting relayer, approval page and web')
+start('relayer', 'npm', ['--prefix', 'relayer', 'run', 'dev'], { PORT: RELAYER_PORT })
 await waitFor('relayer', `http://localhost:${RELAYER_PORT}/health`)
-start('web', ['--prefix', 'web', 'run', 'dev', '--', '--host', '--strictPort', '--port', WEB_PORT], { RELAYER_PORT })
+start('approval page', 'node', ['scripts/approve-server.mjs'], { APPROVE_PORT })
+await waitFor('approval page', `http://localhost:${APPROVE_PORT}/list`)
+start('web', 'npm', ['--prefix', 'web', 'run', 'dev', '--', '--host', '--strictPort', '--port', WEB_PORT], { RELAYER_PORT, VITE_APPROVE_PORT: APPROVE_PORT })
 // Self-signed certificate, so only check that the port is taken.
 for (let i = 0; i < 60 && (await portFree(WEB_PORT)); i++) await new Promise((r) => setTimeout(r, 500))
 
@@ -111,11 +114,11 @@ The browser warns about the self-signed certificate: accept it once.
   Start here  ${web('localhost')}   (a button for every screen)
 
   Household   ${web('localhost')}/#phone
+  Approve     http://localhost:${APPROVE_PORT}   (this computer only)
   Market      ${web('localhost')}/#market?m=1
   Panel       ${web('localhost')}/#panel
 ${ip ? `  From a phone on the same Wi-Fi, use ${web(ip)} instead of localhost on both screens.\n` : ''}
-In a second terminal:
-  node scripts/register.mjs approve 4                               approve the household, 4 coupons a week
-  node scripts/smoke-testnet.mjs http://localhost:${RELAYER_PORT}             the whole story, automatic
+The whole story, automatic, in a second terminal:
+  node scripts/smoke-testnet.mjs http://localhost:${RELAYER_PORT}
 
 Ctrl+C stops everything.`)
