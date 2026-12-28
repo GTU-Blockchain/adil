@@ -42,7 +42,7 @@ docs/       TECHNICAL.md, TEAM.md, TODO.md, relayer-api.md
 
 ## Commands
 
-- Root: `npm run install:all` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run test:contracts`
+- Root: `npm run demo` (sets up testnet on the first run, then starts relayer + web) · `npm run install:all` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run test:contracts`
 - Relayer: `cd relayer && npm run dev` (port 8787) · `npm test`
 - Web: `cd web && npm run dev` · `npm run build`
 - Circuits: `cd circuits && npm test` (needs circom) · `npm run build` (new setup: invalidates old proofs) · `node scripts/fixture.mjs`

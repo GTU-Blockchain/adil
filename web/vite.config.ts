@@ -11,6 +11,6 @@ export default defineConfig({
   server: {
     fs: { allow: ['..'] },
     // The relayer behind the same HTTPS origin: no mixed content, no CORS, no second port for the phone.
-    proxy: { '/api': { target: 'http://localhost:8787', rewrite: (p) => p.replace(/^\/api/, '') } },
+    proxy: { '/api': { target: `http://localhost:${process.env.RELAYER_PORT ?? 8787}`, rewrite: (p) => p.replace(/^\/api/, '') } },
   },
 })

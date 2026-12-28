@@ -27,7 +27,7 @@ const commitment = (await commitmentHash(secret)).toString()
 check((await call('/registrations', { commitment })).json.status === 'pending', 'phone registered, pending')
 
 // registration center
-execFileSync('node', [new URL('register.mjs', import.meta.url).pathname, 'approve', '4', commitment], { stdio: 'ignore' })
+execFileSync('node', [new URL('register.mjs', import.meta.url).pathname, 'approve', '4', commitment], { stdio: ['ignore', 'ignore', 'inherit'] })
 const reg = (await call(`/registrations/${commitment}`)).json
 check(reg.status === 'approved' && reg.N === 4, `center approved N=${reg.N} from week ${reg.activeFrom}`)
 
