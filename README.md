@@ -89,7 +89,7 @@ Market screen: `https://<laptop-ip>:5173/#market?m=1`. Organizations' panel: `ht
 - **Public data:** market, amount, time and number of coupons per payment. The market cashier sees the person; the relayer sees their IP. With few households, privacy is weak (the demo list has ~27).
 - **Allowances expire:** if one organization's allowance runs out, all payments stop until it is renewed.
 - **One consortium per limit:** a second consortium in the same category isn't covered by the shared limit.
-- **Lost phone:** the household registers again; the new registration counts from the next week. No recovery flow, on purpose.
+- **Lost phone:** the household registers again; the center removes the old registration right away and the new one counts from the next week. The center has to know which registration was the household's. No recovery flow, on purpose.
 - **Markets need a Stellar account and a USDC trustline.** Roadmap: pay through a provider's W-addresses (Bell, Protocol 30).
 - **Amounts are multiples of 10 USDC.** No conversion to local currency, no refunds.
 - **Week boundary:** a proof made just before the week changes is rejected; the phone makes a new one.

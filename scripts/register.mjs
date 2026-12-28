@@ -3,7 +3,7 @@
 //   node scripts/register.mjs seed <n>                 new registry with n fake households (anonymity set), set_root
 //   node scripts/register.mjs pending                  list commitments waiting for approval
 //   node scripts/register.mjs approve <N> [commitment] approve one (or all pending) with N coupons/week, set_root
-//   node scripts/register.mjs reregister <N> <commitment>  lost phone: new commitment, valid from next week
+//   node scripts/register.mjs reregister <N> <new> <old>  lost phone: removes the old commitment now, the new one is valid from next week
 //   node scripts/register.mjs sync                     push the file's root to the contract again
 // shortcut: one JSON file shared with the relayer on the same machine; a real registry needs a database.
 import { execFileSync } from 'node:child_process'
@@ -58,7 +58,7 @@ async function approve(registry, commitment, N, activeFrom) {
   console.log(`approved ${commitment.slice(0, 10)}…: N=${N}, from week ${activeFrom}`)
 }
 
-const [cmd, a1, a2] = process.argv.slice(2)
+const [cmd, a1, a2, a3] = process.argv.slice(2)
 const registry = load()
 if (cmd === 'seed') {
   const leaves = []
@@ -75,14 +75,19 @@ if (cmd === 'seed') {
   }
   for (const c of todo) await approve(registry, c, Number(a1), currentPeriod())
   await publish(registry)
-} else if (cmd === 'reregister' && a1 && a2) {
+} else if (cmd === 'reregister' && a1 && a2 && a3) {
+  const old = registry.households[a3]
+  if (!old) throw new Error(`old commitment is not registered: ${a3}`)
+  // Drop the old leaf, or the household could spend with both phones. The contract accepts only the latest root.
+  registry.leaves = registry.leaves.filter((leaf) => leaf !== old.leaf)
   // Report rule: a new registration only counts from the next week, so the same week can't be spent twice.
   await approve(registry, a2, Number(a1), currentPeriod() + 1)
+  delete registry.households[a3]
   await publish(registry)
 } else if (cmd === 'sync') {
   await publish(registry)
 } else {
-  console.log('usage: register.mjs seed <n> | pending | approve <N> [commitment] | reregister <N> <commitment> | sync')
+  console.log('usage: register.mjs seed <n> | pending | approve <N> [commitment] | reregister <N> <new> <old> | sync')
   process.exit(1)
 }
 process.exit(0)
