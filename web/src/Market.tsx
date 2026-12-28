@@ -1,6 +1,7 @@
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
-import { type DemoConfig, EXPLORER, type Payment, api, split, usdc } from './api'
+import { type DemoConfig, type Payment, api, usdc } from './api'
+import { PaymentItem } from './PaymentItem'
 
 export function Market({ config, merchantId }: { config: DemoConfig; merchantId: number }) {
   const market = config.merchants[merchantId]
@@ -57,19 +58,7 @@ export function Market({ config, merchantId }: { config: DemoConfig; merchantId:
         {payments.length === 0 && !error && <p className="muted">None yet. They show up here a few seconds after the phone pays.</p>}
         <ul className="payments">
           {payments.map((p) => (
-            <li key={p.txHash}>
-              <strong>{usdc(p.amount, config.decimals)}</strong> · {p.count} coupon{p.count > 1 ? 's' : ''} ·{' '}
-              {new Date(p.at).toLocaleTimeString()}
-              <br />
-              <span className="muted">
-                {split(config, BigInt(p.amount))
-                  .map((s) => `${s.name} ${usdc(s.amount, config.decimals)}`)
-                  .join(' · ')}
-              </span>{' '}
-              <a href={EXPLORER + p.txHash} target="_blank" rel="noreferrer">
-                explorer
-              </a>
-            </li>
+            <PaymentItem key={p.txHash} config={config} payment={p} />
           ))}
         </ul>
       </section>
