@@ -59,6 +59,7 @@ export function Market({ config, merchantId }: { config: DemoConfig; merchantId:
 
       <section className="card">
         <h2>Payments</h2>
+        <p className="muted small">Last ~14 hours.</p>
         {error && <p className="warn">{error}</p>}
         {payments.length === 0 && !error && <p className="muted">None yet. They show up here a few seconds after the phone pays.</p>}
         <ul className="payments">
