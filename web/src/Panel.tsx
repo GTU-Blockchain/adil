@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { type DemoConfig, EXPLORER, type OrgFunds, type Payment, api, split, usdc } from './api'
+import { type DemoConfig, type OrgFunds, type Payment, api, split, usdc } from './api'
+import { PaymentItem } from './PaymentItem'
 
 // For the organizations: funds, remaining allowance, households and every payment with its split.
 // Shows who was paid, never which household paid.
@@ -65,7 +66,7 @@ export function Panel({ config }: { config: DemoConfig }) {
       {config.orgs.map((o, i) => {
         const f = funds.find((x) => x.address === o.address)
         return (
-          <section className="card" key={o.address}>
+          <section className={`card org-${i}`} key={o.address}>
             <h2>
               {o.name} <span className="muted small">pays {o.shareBps / 100}%</span>
             </h2>
@@ -92,19 +93,7 @@ export function Panel({ config }: { config: DemoConfig }) {
         {payments.length === 0 && !error && <p className="muted">None in the last ~14 hours.</p>}
         <ul className="payments">
           {payments.map((p) => (
-            <li key={p.txHash}>
-              <strong>{fmt(p.amount)}</strong> to {config.merchants[p.merchantId]?.name ?? `market ${p.merchantId}`} · {p.count} coupon
-              {p.count > 1 ? 's' : ''} · {new Date(p.at).toLocaleTimeString()}
-              <br />
-              <span className="muted">
-                {split(config, BigInt(p.amount))
-                  .map((s) => `${s.name} ${fmt(s.amount)}`)
-                  .join(' · ')}
-              </span>{' '}
-              <a href={EXPLORER + p.txHash} target="_blank" rel="noreferrer">
-                explorer
-              </a>
-            </li>
+            <PaymentItem key={p.txHash} config={config} payment={p} to={config.merchants[p.merchantId]?.name ?? `Market ${p.merchantId}`} />
           ))}
         </ul>
         <p className="muted small">Shows the market paid, never the household. Payments and totals cover the last ~14 hours.</p>
