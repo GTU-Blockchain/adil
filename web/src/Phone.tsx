@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ApiError, type DemoConfig, EXPLORER, api, currentPeriod, split, usdc } from './api'
+import { ApiError, type DemoConfig, EXPLORER, api, currentPeriod, nextCoupons, split, usdc } from './api'
 import { type Household, forgetHousehold, freeCoupons, loadHousehold, onHouseholdChange, randomSecret, saveHousehold } from './household'
 import { confirmWithPasskey, createPasskey, passkeySupported } from './passkey'
 
@@ -85,7 +85,7 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
         setStep({ kind: 'working', label: 'Confirm with your fingerprint, face or screen lock…' })
         await confirmWithPasskey(h.passkeyId)
       }
-      setStep({ kind: 'working', label: 'Making the proof on this phone…' })
+      setStep({ kind: 'working', label: 'Making the proof on this device…' })
       const { proof, publicSignals, ms } = await (await zk()).prove(h, config, merchantId, ks)
       setStep({ kind: 'working', label: 'Sending…' })
       const period = currentPeriod(config)
@@ -199,7 +199,7 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
             ))}
           </ul>
           <p className="muted">
-            Proof made on this phone in {(step.ms / 1000).toFixed(1)} s. Your name is not on the transaction.
+            Proof made on this device in {(step.ms / 1000).toFixed(1)} s. The payment is public, but it doesn't show which household paid.
           </p>
           <a href={EXPLORER + step.txHash} target="_blank" rel="noreferrer">
             See it on the explorer
@@ -244,7 +244,11 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
         </section>
       ) : (
         <section className="card">
-          <p>To pay, open your phone's camera app and point it at the market's QR code.</p>
+          {free.length === 0 && period >= h.activeFrom! ? (
+            <p>You've used all your coupons this week. New ones arrive on {nextCoupons(config)}.</p>
+          ) : (
+            <p>To pay, open your phone's camera app and point it at the market's QR code.</p>
+          )}
           <Status step={step} />
         </section>
       )}

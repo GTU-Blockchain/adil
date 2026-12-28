@@ -62,7 +62,8 @@ export async function couponInput({ secret, N, activeFrom, tree, index, category
   // Same rules as the circuit, so the phone gets a clear error instead of a failed witness.
   if (ks.length < 1 || ks.length > MAX) throw new Error(`spend 1..${MAX} coupons`)
   ks.forEach((k, i) => {
-    if (!Number.isInteger(k) || k < 0 || k >= N) throw new Error(`coupon ${k} is not below N=${N}`)
+    if (!Number.isInteger(k) || k < 0) throw new Error(`bad coupon index ${k}`)
+    if (k >= N) throw new Error(`No proof can be made: this household gets ${N} coupons a week, and this would be coupon number ${k + 1}.`)
     if (i > 0 && k <= ks[i - 1]) throw new Error('coupons must be sorted and unique')
   })
   const k = [...ks, ...Array(MAX - ks.length).fill(0)]

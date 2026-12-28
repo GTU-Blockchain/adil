@@ -56,6 +56,10 @@ export const api = {
 
 export const currentPeriod = (c: DemoConfig) => Math.floor((Date.now() / 1000 - c.periodOrigin) / c.periodSecs)
 
+/** The day the next coupons arrive, from the contract's own period length: "Thursday 31 December". */
+export const nextCoupons = (c: DemoConfig) =>
+  new Date((c.periodOrigin + (currentPeriod(c) + 1) * c.periodSecs) * 1000).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+
 export function usdc(amount: string | bigint, decimals = 7): string {
   const v = BigInt(amount)
   const unit = 10n ** BigInt(decimals)
