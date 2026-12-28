@@ -7,6 +7,8 @@ const toB64 = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b))
 const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 
 export async function passkeySupported(): Promise<boolean> {
+  // Browsers refuse passkeys on a bare IP address (the laptop's IP in the demo).
+  if (/^[\d.]+$|:/.test(location.hostname)) return false
   return (
     window.isSecureContext &&
     typeof PublicKeyCredential !== 'undefined' &&

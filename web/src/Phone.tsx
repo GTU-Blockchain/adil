@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ApiError, type DemoConfig, EXPLORER, api, currentPeriod, split, usdc } from './api'
-import { type Household, forgetHousehold, freeCoupons, loadHousehold, randomSecret, saveHousehold } from './household'
+import { type Household, forgetHousehold, freeCoupons, loadHousehold, onHouseholdChange, randomSecret, saveHousehold } from './household'
 import { confirmWithPasskey, createPasskey, passkeySupported } from './passkey'
 
 const zk = () => import('./zk')
@@ -8,7 +8,7 @@ const zk = () => import('./zk')
 type Step =
   | { kind: 'idle' }
   | { kind: 'working'; label: string }
-  | { kind: 'paid'; txHash: string; amount: string; ms: number; pending?: boolean }
+  | { kind: 'paid'; market: string; txHash: string; amount: string; ms: number; pending?: boolean }
   | { kind: 'error'; message: string }
 
 const MESSAGES: Record<string, string> = {
@@ -31,6 +31,14 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
   useEffect(() => {
     passkeySupported().then(setCanPasskey)
   }, [])
+  useEffect(() => onHouseholdChange(() => setH(loadHousehold())), [])
+  // A new QR in the same tab: don't show the last payment's result as if it were this one's.
+  const request = `${merchantId}/${count}`
+  const [shownFor, setShownFor] = useState(request)
+  if (shownFor !== request) {
+    setShownFor(request)
+    if (step.kind !== 'working') setStep({ kind: 'idle' })
+  }
   const update = (next: Household) => {
     saveHousehold(next)
     setH(next)
@@ -42,6 +50,8 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
     const t = setInterval(async () => {
       const r = await api.registration(h.commitment).catch(() => null)
       if (r?.status === 'approved') update({ ...h, N: r.N, activeFrom: r.activeFrom })
+      // The center's list was reset while we waited: ask again instead of waiting forever.
+      if (r?.status === 'unknown') await api.register(h.commitment).catch(() => null)
     }, 3000)
     return () => clearInterval(t)
   }, [h])
@@ -73,14 +83,16 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
       const period = currentPeriod(config)
       const withLast = { ...h, last: { proof, publicSignals } }
       update(withLast)
+      const markUsed = (spent: number[]) => update({ ...withLast, used: { ...h.used, [period]: [...(h.used[period] ?? []), ...spent] } })
       try {
         const r = await api.redeem({ proof, publicSignals })
-        update({ ...withLast, used: { ...h.used, [period]: [...(h.used[period] ?? []), ...ks] } })
+        // Pending may never land, so don't count the coupons as used: if it did, the contract rejects them next time.
+        if (r.status !== 'pending') markUsed(ks)
         const amount = r.amount ?? String(BigInt(config.couponValue) * BigInt(ks.length))
-        setStep({ kind: 'paid', txHash: r.txHash, amount, ms, pending: r.status === 'pending' })
+        setStep({ kind: 'paid', market: config.merchants[merchantId]?.name ?? 'Paid', txHash: r.txHash, amount, ms, pending: r.status === 'pending' })
       } catch (e) {
         if (e instanceof ApiError && e.code === 'NULLIFIER_USED') {
-          update({ ...withLast, used: { ...h.used, [period]: [...(h.used[period] ?? []), ...ks] } })
+          markUsed(e.spent ? ks.filter((_, i) => e.spent!.includes(i)) : ks)
         }
         throw e
       }
@@ -163,11 +175,11 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
 
       {step.kind === 'paid' ? (
         <section className="card">
-          <h2>{market?.name ?? 'Paid'}</h2>
+          <h2>{step.market}</h2>
           <p className="big ok">
             {step.pending ? 'Sent' : 'Paid'} {usdc(step.amount, config.decimals)}
           </p>
-          {step.pending && <p className="muted">The network is slow to confirm. Check the explorer in a minute.</p>}
+          {step.pending && <p className="muted">The network is slow to confirm. Check the explorer in a minute. If it didn't go through, pay again: the same coupons can't be paid twice.</p>}
           <ul className="split">
             {split(config, BigInt(step.amount)).map((s) => (
               <li key={s.name}>
@@ -221,7 +233,7 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
         </section>
       ) : (
         <section className="card">
-          <p>Scan the QR code at a market's till with your camera to pay.</p>
+          <p>To pay, open your phone's camera app and point it at the market's QR code.</p>
           <Status step={step} />
         </section>
       )}

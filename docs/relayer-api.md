@@ -10,7 +10,7 @@ Base URL (local): `http://localhost:8787`
 
 ## `POST /redeem`
 
-`202 { "status": "pending", "txHash", "code": "PENDING" }`: sent, but not confirmed within ~30 s. It may still land; don't resend (it would be `NULLIFIER_USED`), check the explorer.
+`202 { "status": "pending", "txHash", "code": "PENDING" }`: sent, but not confirmed within ~30 s. It may still land. Sending it again is safe: if it landed, the contract answers `NULLIFIER_USED`.
 
 
 Submits a Consortium `redeem` tx for the household and pays the fee.
@@ -40,7 +40,7 @@ Proof = { a: BytesN<64>, b: BytesN<128>, c: BytesN<64> }
 Response:
 
 - `200 { "txHash": "...", "amount": "300000000" }`
-- `400 { "error": "...", "code": "<name below>" }`: bad input (checked before any network call) or a contract rejection
+- `400 { "error": "...", "code": "<name below>" }`: bad input (checked before any network call) or a contract rejection. `NULLIFIER_USED` also has `"spent": [0, 2]`: which coupons of the request (0-based) are spent; missing if that lookup failed
 - `502 { "code": "NETWORK" }`: RPC unreachable or tx failed after submission; safe to retry (a coupon is only marked spent if the tx succeeded)
 
 | Contract error | # | `code` |
