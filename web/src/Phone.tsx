@@ -137,7 +137,7 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
     return (
       <section className="card">
         <h2>Register this phone</h2>
-        <p>Your phone makes a private key that never leaves it. The registration center only gets a code made from it.</p>
+        <p>Your phone makes a private key that never leaves it. The approver only gets a code made from it.</p>
         <button onClick={register} disabled={step.kind === 'working'}>
           Get my registration code
         </button>
@@ -149,9 +149,10 @@ export function Phone({ config, merchantId, count }: { config: DemoConfig; merch
   if (h.N === undefined) {
     return (
       <section className="card">
-        <h2>Show this code at the registration center</h2>
+        <h2>Waiting for approval</h2>
+        <p className="muted">Your code:</p>
         <p className="code">{h.commitment.slice(0, 6)}…{h.commitment.slice(-6)}</p>
-        <p className="muted">Waiting for approval. This page updates by itself.</p>
+        <p className="muted">This page updates by itself.</p>
         <details>
           <summary>Full code</summary>
           <p className="mono">{h.commitment}</p>

@@ -12,6 +12,10 @@ function parseHash() {
   return { route: route || 'home', m: num('m'), c: num('c') }
 }
 
+// Set by `npm run demo`. The page answers only on the computer that runs the demo, so other devices don't get the link.
+const approvePage =
+  import.meta.env.VITE_APPROVE_PORT && location.hostname === 'localhost' ? `http://localhost:${import.meta.env.VITE_APPROVE_PORT}` : undefined
+
 export default function App() {
   const [hash, setHash] = useState(parseHash)
   const [config, setConfig] = useState<DemoConfig | null>(null)
@@ -52,6 +56,11 @@ function Route({ config, route, m, c }: { config: DemoConfig; route: string; m?:
       <a className="button" href="#phone">
         A household (phone)
       </a>
+      {approvePage && (
+        <a className="button secondary" href={approvePage} target="_blank" rel="noreferrer">
+          Approve households
+        </a>
+      )}
       {Object.entries(config.merchants).map(([id, mk]) => (
         <a key={id} className="button secondary" href={`#market?m=${id}`}>
           Market: {mk.name}
