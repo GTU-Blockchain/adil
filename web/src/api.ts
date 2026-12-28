@@ -21,9 +21,12 @@ export type OrgFunds = { address: string; balance: string; allowance: string }
 
 export class ApiError extends Error {
   readonly code: string
-  constructor(code: string, message: string) {
+  /** NULLIFIER_USED: which coupons of the request (0-based) are spent. */
+  readonly spent?: number[]
+  constructor(code: string, message: string, spent?: number[]) {
     super(message)
     this.code = code
+    this.spent = spent
   }
 }
 
@@ -35,7 +38,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     throw new ApiError('NETWORK', `Can't reach the relayer at ${RELAYER}`)
   }
   const json = await res.json().catch(() => ({}))
-  if (!res.ok) throw new ApiError(json.code ?? 'NETWORK', json.error ?? `HTTP ${res.status}`)
+  if (!res.ok) throw new ApiError(json.code ?? 'NETWORK', json.error ?? `HTTP ${res.status}`, json.spent)
   return json as T
 }
 

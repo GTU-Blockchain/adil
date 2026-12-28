@@ -81,7 +81,7 @@ export function createApp({ redeem, registry, payments, funds, demoConfig, corsO
         return c.json({ status: 'pending', txHash: err.txHash, error: err.message, code: err.code }, 202)
       }
       if (err instanceof RedeemError && err.code !== 'NETWORK') {
-        return c.json({ error: err.message, code: err.code }, 400)
+        return c.json({ error: err.message, code: err.code, spent: err.spent }, 400)
       }
       console.error('redeem failed', err)
       return c.json({ error: 'could not reach the network, try again', code: 'NETWORK' }, 502)

@@ -14,7 +14,7 @@ const createApp = (deps: Partial<Deps>) =>
     demoConfig: () => ({ consortium: 'C...' }),
     ...deps,
   })
-import { RedeemError, mapSimulationError, serialize } from '../src/stellar.js'
+import { RedeemError, allPages, mapSimulationError, serialize } from '../src/stellar.js'
 
 const fixture = (f: string) => JSON.parse(readFileSync(new URL(`../../contracts/verifier/tests/data/evenhand/${f}`, import.meta.url), 'utf8'))
 const body = { proof: fixture('proof.json'), publicSignals: fixture('public.json') }
@@ -59,6 +59,12 @@ describe('POST /redeem', () => {
     expect(((await res.json()) as { code: string }).code).toBe('NULLIFIER_USED')
   })
 
+  test('a reused coupon says which ones are spent', async () => {
+    const redeem = vi.fn().mockRejectedValue(new RedeemError('NULLIFIER_USED', 'contract error #10', undefined, [0, 2]))
+    const res = await post(createApp({ redeem }), body)
+    expect(await res.json()).toMatchObject({ code: 'NULLIFIER_USED', spent: [0, 2] })
+  })
+
   test('network failures become 502', async () => {
     const redeem = vi.fn().mockRejectedValue(new Error('ECONNRESET'))
     vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -76,9 +82,20 @@ describe('mapSimulationError', () => {
     // real testnet message when an allowance was missing: token error #9 must not read as BadNullifiers
     ['Error(Contract, #9): [contract call failed, transfer_from, [C..., G..., G..., {"i128":"180000000"}]]', 'PAYMENT_FAILED'],
     ['HostError: Error(Budget, ExceededLimit)', 'NETWORK'],
+    // real testnet message for a point that is not on the curve
+    ['HostError: Error(Crypto, InvalidInput)', 'INVALID_PROOF'],
   ])('%s -> %s', (msg, code) => {
     expect(mapSimulationError(msg).code).toBe(code)
   })
+})
+
+test('allPages follows the cursor until a short page', async () => {
+  const pages: Record<string, { events: number[]; cursor: string }> = {
+    start: { events: [1, 2], cursor: 'a' },
+    a: { events: [3, 4], cursor: 'b' },
+    b: { events: [5], cursor: 'c' },
+  }
+  expect(await allPages(2, async (cursor) => pages[cursor ?? 'start']!)).toEqual([1, 2, 3, 4, 5])
 })
 
 test('serialize runs one call at a time and survives failures', async () => {

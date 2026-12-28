@@ -36,7 +36,7 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 - **Built.** `contracts/consortium`. Calls the verifier as a library (`verifier::verify`), so it is one contract to deploy.
 - Stores **one** valid root (decided): the registration center signs `set_root`; a new root invalidates the old one at once, which is how a revoked registration stops working. Phones refetch their path after a root change.
 - Config is fixed in the constructor: registrar, token, organizations with shares (must total 100%), approved markets (`merchantId → address`), coupon value, category, consortium id, period origin and length. Constructor also stores the verification key.
-- The split and coupon value change only with every organization's signature. There's no update function.
+- The split and coupon value can't change: there's no update function. New rules mean a new consortium, and it can pay only after every organization gives it an allowance.
 - `redeem` does these checks itself, in this order (step 0 was added after review):
   0. Every public input is canonical (`< r`). Otherwise `n` and `n + r` would verify with one proof but be different nullifier keys: a double spend. Test: `nullifier_plus_field_modulus_cannot_double_spend`.
   1. `root` equals the current root.

@@ -14,6 +14,12 @@ export type Household = {
 }
 
 export const loadHousehold = (): Household | null => JSON.parse(localStorage.getItem(KEY) ?? 'null')
+/** Another tab (the camera opens a new one for each payment) changed this phone's data. */
+export function onHouseholdChange(fn: () => void): () => void {
+  const on = (e: StorageEvent) => (e.key === KEY || e.key === null) && fn()
+  addEventListener('storage', on)
+  return () => removeEventListener('storage', on)
+}
 export const saveHousehold = (h: Household) => localStorage.setItem(KEY, JSON.stringify(h))
 export const forgetHousehold = () => localStorage.removeItem(KEY)
 

@@ -106,7 +106,7 @@ With a real phone on the same Wi-Fi, open both screens with the address `npm run
 - **Amounts are multiples of 10 USDC.** No conversion to local currency, no refunds.
 - **Week boundary:** a proof made just before the week changes is rejected; the phone makes a new one.
 - **Cryptography:** BN254 gives about 100 bits of security (circomlibjs warns about this); we use it because Stellar verifies BN254 natively. The trusted setup is a demo setup made on one machine. The contracts are not audited.
-- **Passkey is a local check:** it confirms the payment on the phone (fingerprint, face or screen lock); the relayer and contract don't verify it. Browsers don't allow passkeys on a bare IP address, so it doesn't work when a phone opens the demo by the laptop's IP.
+- **Passkey is a local check:** it confirms the payment on the phone (fingerprint, face or screen lock); the relayer and contract don't verify it. Browsers don't allow passkeys on a bare IP address, so the option is hidden when a phone opens the demo by the laptop's IP.
 - **Demo shortcuts:** the household secret is in the browser's localStorage; the registry is a JSON file shared by the relayer and the registration script; the relayer runs on a laptop.
 
 ## What is real and what is simulated

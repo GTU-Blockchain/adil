@@ -107,7 +107,7 @@ export function Panel({ config }: { config: DemoConfig }) {
             </li>
           ))}
         </ul>
-        <p className="muted small">Shows the market paid, never the household. Testnet keeps events for about 14 hours.</p>
+        <p className="muted small">Shows the market paid, never the household. Payments and totals cover the last ~14 hours.</p>
       </section>
     </>
   )
