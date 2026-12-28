@@ -52,14 +52,14 @@ The first run takes a few minutes: it installs packages, makes and funds testnet
 node scripts/smoke-testnet.mjs
 ```
 
-**Or try it yourself, no phone needed.** Accept the self-signed certificate warning once.
+**Or try it yourself, no phone needed.** Open **`https://localhost:5173`** and accept the self-signed certificate warning once. The home page has a button for every screen; the logo at the top left brings you back.
 
-1. Household: open `https://localhost:5173/#phone` and get a registration code.
+1. Household: press **A household (phone)** and get a registration code.
 2. Registration center: run `node scripts/register.mjs approve 4` in a second terminal. The household now has 4 coupons a week.
-3. Market: open `https://localhost:5173/#market?m=1` in another tab. Open the link under the QR code in the same browser as step 1 and pay.
+3. Market: open the home page in another tab and press **Market: Corner Market**. Click the link under the QR code (it does what scanning does) and pay.
 4. Reuse: under **Demo tools**, press **Send the last payment again**. The contract rejects it.
-5. Limit: at market 2 (`#market?m=2`) pay with 1 coupon, then try once more. No coupons are left, so no proof can be made.
-6. Organizations: `https://localhost:5173/#panel` shows both balances and every payment, never the household.
+5. Limit: at **Market: Green Grocer** choose 1 coupon and pay, then click the link once more. No coupons are left, so no proof can be made.
+6. Organizations: **The organizations (panel)** shows both balances and every payment, never the household.
 
 With a real phone on the same Wi-Fi, open both screens with the address `npm run demo` prints instead of `localhost`, and scan the QR code with the phone's camera app.
 

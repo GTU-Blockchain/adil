@@ -49,7 +49,12 @@ export function Market({ config, merchantId }: { config: DemoConfig; merchantId:
           </select>
         </label>
         {qr && <img className="qr" src={qr} alt={`Payment QR for ${usdc(amount, config.decimals)}`} />}
-        <p className="muted mono small">{link}</p>
+        <p className="muted small">
+          No phone at hand? Open the payment here:{' '}
+          <a className="mono" href={link} target="_blank" rel="noreferrer">
+            {link}
+          </a>
+        </p>
       </section>
 
       <section className="card">
