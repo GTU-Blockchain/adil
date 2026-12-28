@@ -62,7 +62,7 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 ## Web (`web/`: React, Vite)
 
 - Two screens: household phone (`/#phone`) and market (`/#market`).
-- The household secret is generated randomly on the phone, not derived from a passkey. No backup: if the phone is lost, the household registers again; the new registration is valid from the next week (`activeFrom`).
+- The household secret is generated randomly on the phone, not derived from a passkey. No backup: if the phone is lost, the household registers again; the center removes the old leaf (`register.mjs reregister <N> <new> <old>`) and the new registration is valid from the next week (`activeFrom`).
 - Proofs are made in the browser with snarkjs: 3.2 s on an Android phone.
 - **Panel (stage B, built):** `#panel` shows each organization's balance, remaining allowance and share paid, the household count, and every payment with market and split (`/orgs`, `/payments`). Never the household.
 - **Passkey (stage B, built):** optional, offered after approval. When on, every payment needs a WebAuthn user-verification (fingerprint, face or screen lock) before the proof is made. Local gate only; the secret is not derived from it. Needs HTTPS, so the dev server uses a self-signed cert and proxies the relayer at `/api`.
