@@ -9,6 +9,8 @@ Aid organizations pay a household's aid **together, under one shared limit**, wi
 
 > Built for **Stellar Hacks: Full Orbit**. Working prototype on Stellar **testnet** with Circle testnet USDC.
 
+**[▶ Watch the demo video](https://youtu.be/7PZdfcjk1Kc)** (2 min 21 s)
+
 <p>
   <img src="docs/assets/screen-approve.png" width="19%" alt="Approval page: a waiting code, 4 coupons a week and an Approve button">
   <img src="docs/assets/screen-market.png" width="19%" alt="Market: a QR code for 3 coupons and the 30 USDC payment that arrived">
