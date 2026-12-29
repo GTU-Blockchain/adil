@@ -9,9 +9,9 @@ Aid organizations pay a household's aid **together, under one shared limit**, wi
 
 > Built for **Stellar Hacks: Full Orbit**. Working prototype on Stellar **testnet** with Circle testnet USDC.
 
-| Approve | Paid | Limit reached | Organizations' panel |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/assets/screen-approve.png" width="190" alt="Approval page: a waiting code, 4 coupons a week and an Approve button"> | <img src="docs/assets/screen-paid.png" width="190" alt="Phone: paid 30 USDC, 18 from Harbor Aid and 12 from Lantern Relief"> | <img src="docs/assets/screen-limit.png" width="190" alt="Phone: 0 of 4 coupons left, no proof can be made for a fifth"> | <img src="docs/assets/screen-panel.png" width="190" alt="Panel: what each organization paid and what the contract may still pull"> |
+| Approve | Market | Paid | Limit reached | Panel |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/assets/screen-approve.png" width="145" alt="Approval page: a waiting code, 4 coupons a week and an Approve button"> | <img src="docs/assets/screen-market.png" width="145" alt="Market: a QR code for 3 coupons and the 30 USDC payment that arrived"> | <img src="docs/assets/screen-paid.png" width="145" alt="Phone: paid 30 USDC, 18 from Harbor Aid and 12 from Lantern Relief"> | <img src="docs/assets/screen-limit.png" width="145" alt="Phone: 0 of 4 coupons left, no proof can be made for a fifth"> | <img src="docs/assets/screen-panel.png" width="145" alt="Organizations' panel: what each paid and what the contract may still pull"> |
 
 ## Problem
 
