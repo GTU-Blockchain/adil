@@ -67,7 +67,7 @@ The organizations do. Evenhand doesn't judge need; it makes sure the shared limi
 | Fifth coupon of four | no proof can be made |
 | Same proof sent again | rejected by the contract (`NullifierUsed`), no money moves. The relayer asks the contract before sending, so there is no transaction to link |
 
-The transactions are sent by our relayer, so the household's account never appears. A `redeem` uses ~32M CPU instructions for any coupon count; the fee is about 0.036 XLM per coupon, almost all of it rent for storing the spent coupons ([measured](docs/TECHNICAL.md#cost-of-redeem-measured-on-testnet-27-dec)).
+The transactions are sent by our relayer, so the household's account never appears. A `redeem` uses ~32M CPU instructions for any coupon count; the fee was 0.034 to 0.054 XLM per coupon in our payments between 27 and 29 December, almost all of it rent for storing the spent coupons ([details](docs/TECHNICAL.md#cost-of-redeem-measured-on-testnet-27-dec)).
 
 ## How to run
 

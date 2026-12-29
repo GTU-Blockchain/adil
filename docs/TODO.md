@@ -13,7 +13,7 @@ Split: [`TEAM.md`](./TEAM.md). Uğur = circuit + contracts, Nazan = relayer + we
 - [x] **Uğur** Verify a proof on testnet (**evening checkpoint**; if missed, lower depth and coupons 5 → 3)
 - [x] **Uğur** Testnet accounts: relayer, two organizations, two markets, registration center; Circle testnet USDC bought on the testnet DEX (`scripts/setup-demo.sh`)
 - [x] **Uğur** Measure proving time on a real phone in the browser: **3.2 s** (Android, Samsung Internet, 27 Dec)
-- [ ] **Both** Register on DoraHacks and confirm the deadline there
+- [x] **Nazan** Register on DoraHacks and confirm the deadline there
 
 ## 28 Dec
 
@@ -26,10 +26,17 @@ Split: [`TEAM.md`](./TEAM.md). Uğur = circuit + contracts, Nazan = relayer + we
 - [x] **Uğur** Phone screen: market QR is a link the camera opens; proof on the phone, send, result, demo tools
 - [x] **Uğur** Market screen: QR with `merchantId` + coupons, incoming payments with the 60/40 split
 - [x] Stage B: passkey confirmation and organizations' panel (built 27 Dec)
+- [x] **Nazan** One command for the whole demo: `npm run demo` sets up testnet and starts everything
+- [x] **Nazan** Lost phone: `reregister` removes the old registration, so a household can't spend from two phones
+- [x] **Nazan** Payment edge cases on the phone and in the relayer (slow network, lost record, used payment link), "Forget this phone"
+- [x] **Nazan** Logo, payment boxes in the organizations' colors, clickable payment link, clearer texts
 
 ## 29 Dec
 
 - [ ] **Uğur** Final deploy, contract IDs and tx hashes into README
-- [ ] **Both** End-to-end test of the demo script (`README.md` → Demo)
+- [x] **Nazan** Approval page: approve households one by one, on the demo computer only (`scripts/approve-server.mjs`)
+- [x] **Nazan** End-to-end test of the README steps from a fresh clone, on testnet
+- [x] **Nazan** README: who it's for, what's different, comparison, screenshots, run steps
 - [x] **Uğur** README: Why blockchain, known limitations, what is simulated, WFP figure with its source (US$270M up to 2025; the $35M figure could not be verified)
-- [ ] **Both** Demo video (2–3 min), submit by 21:00 TR
+- [x] **Nazan** Demo video: https://youtu.be/7PZdfcjk1Kc
+- [ ] **Nazan** Submit on DoraHacks by 21:00 TR
