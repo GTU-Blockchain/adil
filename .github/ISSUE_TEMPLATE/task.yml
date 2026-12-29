@@ -1,5 +1,5 @@
 name: Task
-description: A work item from docs/TODO.md
+description: A work item
 body:
   - type: dropdown
     id: area

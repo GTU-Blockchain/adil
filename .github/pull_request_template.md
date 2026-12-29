@@ -6,9 +6,9 @@
 
 <!-- Commands run (`npm run lint`, `npm test`, `cargo test`), testnet tx hashes, manual steps. -->
 
-## Related TODO item
+## Related issue
 
-<!-- Quote the item in docs/TODO.md, or Closes #12. -->
+<!-- For example: Closes #12. -->
 
 ## Checklist
 

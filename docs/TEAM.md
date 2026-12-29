@@ -1,12 +1,12 @@
 # Team
 
-Two people, split by folder so we rarely touch the same files. Tasks: [`TODO.md`](./TODO.md).
+Two people, split by folder so we rarely touch the same files.
 
 |  | Track A: proof and money | Track B: everything around it |
 | --- | --- | --- |
 | Who | **Uğur** (`@ugurkrca`) | **Nazan** (`@NazanErtekin`) |
 | Folders | `circuits/`, `contracts/`, `relayer/` (`POST /redeem`) | `web/`, `scripts/` |
-| Owns | Circuit, verifier, Consortium contract, contract tests, relayer, testnet deploy | Testnet accounts, registration script, phone + market screens, README, demo video |
+| Owns | Circuit, verifier, Consortium contract, contract tests, relayer, testnet deploy | Testnet accounts, one-command demo (`npm run demo`), registration script, approval page, phone + market screens, logo, README, demo video |
 
 ## Where our work meets
 
