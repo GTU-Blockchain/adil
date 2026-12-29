@@ -9,13 +9,25 @@ Aid organizations pay a household's aid **together, under one shared limit**, wi
 
 > Built for **Stellar Hacks: Full Orbit**. Working prototype on Stellar **testnet** with Circle testnet USDC.
 
-| Approve | Paid | Limit reached | Organizations' panel |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/assets/screen-approve.png" width="190" alt="Approval page: a waiting code, 4 coupons a week and an Approve button"> | <img src="docs/assets/screen-paid.png" width="190" alt="Phone: paid 30 USDC, 18 from Harbor Aid and 12 from Lantern Relief"> | <img src="docs/assets/screen-limit.png" width="190" alt="Phone: 0 of 4 coupons left, no proof can be made for a fifth"> | <img src="docs/assets/screen-panel.png" width="190" alt="Panel: what each organization paid and what the contract may still pull"> |
+<p>
+  <img src="docs/assets/screen-approve.png" width="19%" alt="Approval page: a waiting code, 4 coupons a week and an Approve button">
+  <img src="docs/assets/screen-market.png" width="19%" alt="Market: a QR code for 3 coupons and the 30 USDC payment that arrived">
+  <img src="docs/assets/screen-paid.png" width="19%" alt="Phone: paid 30 USDC, 18 from Harbor Aid and 12 from Lantern Relief">
+  <img src="docs/assets/screen-limit.png" width="19%" alt="Phone: 0 of 4 coupons left, no proof can be made for a fifth">
+  <img src="docs/assets/screen-panel.png" width="19%" alt="Organizations' panel: what each paid and what the contract may still pull">
+</p>
 
 ## Problem
 
-When several organizations help the same families, they need a shared limit so one household doesn't collect the same support twice while another gets nothing. Today that means sharing beneficiary lists, which exposes vulnerable people, or pooling money into one institution, which few donors accept. The UN World Food Programme's Building Blocks network shows how much this matters: it reports the prevention of aid overlap [estimated at US$270 million in Ukraine up to 2025](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid). Building Blocks does it on a private, permissioned chain.
+When many organizations help in the same place, some households are paid twice and others are missed. In Ukraine [more than 600 organizations were active at one point](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid). A shared limit fixes this, but it usually means sharing beneficiary lists, which exposes vulnerable people, or pooling the money, which takes control away from each organization.
+
+It's worth solving: the UN World Food Programme's Building Blocks network puts the overlap it prevented at [an estimated US$270 million in Ukraine up to 2025](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid).
+
+## What's different
+
+- **No shared list, no shared view:** an organization sees that a coupon was used, not by whom. The household's phone proves the limit itself.
+- **No pooled money:** each organization's USDC stays in its own account until a household pays.
+- **One payment from two organizations:** the contract takes each share in the same transaction. Both pay or neither does.
 
 ## Who it's for
 
@@ -51,9 +63,9 @@ The organizations do. Evenhand doesn't judge need; it makes sure the shared limi
 | 3 coupons at Corner Market: 18 + 12 USDC in one tx | [afeb5511…](https://stellar.expert/explorer/testnet/tx/afeb551162bfb169e5973b3a4fa525464f63c2dfea6d8bc082d71c277a7445d6) |
 | Same household, 1 coupon at Green Grocer (not linkable to the first) | [7e9f8da4…](https://stellar.expert/explorer/testnet/tx/7e9f8da4baf2c6c95b21393d5c1d240c6cbdf6c5fe23dc1b0c2338b32c21e51b) |
 | Fifth coupon of four | no proof can be made |
-| Same proof sent again | rejected by the contract (`NullifierUsed`), no money moves |
+| Same proof sent again | rejected by the contract (`NullifierUsed`), no money moves. The relayer asks the contract before sending, so there is no transaction to link |
 
-The transactions are sent by our relayer, so the household's account never appears. A `redeem` uses ~32M CPU instructions for any coupon count; the fee is about 0.036 XLM per coupon, almost all of it rent for storing the spent coupons ([measured](docs/TECHNICAL.md#cost-of-redeem-measured-on-testnet-27-dec)). Demo video: _link_.
+The transactions are sent by our relayer, so the household's account never appears. A `redeem` uses ~32M CPU instructions for any coupon count; the fee is about 0.036 XLM per coupon, almost all of it rent for storing the spent coupons ([measured](docs/TECHNICAL.md#cost-of-redeem-measured-on-testnet-27-dec)).
 
 ## How to run
 
@@ -116,38 +128,45 @@ To try again as a new household, press **Forget this phone** under **Demo tools*
 
 - **One atomic split payment:** both organizations pay in the same transaction or nobody does. No reconciliation afterwards.
 - **No single owner of the rules:** the split, coupon value and markets are fixed in the contract when it's deployed. There is no update function.
-- **Anyone can verify:** every payment and every rejected double spend is public on a public network, without revealing who the household is.
+- **Anyone can verify:** every payment and every used coupon is on a public network, without revealing who the household is.
 
-## Closest example: Building Blocks (WFP)
+## Compared with other ways to share a limit
 
-| | Building Blocks | Evenhand |
-| --- | --- | --- |
-| Chain | [Private, permissioned](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid) | Public Stellar |
-| Governance | Full members with [an equal say](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid) | Rules fixed in the contract |
-| What an organization sees | Whether a person gets help elsewhere | That a coupon was used, not whose |
-| Personal data | Not on chain | Not on chain; the approver knows the households |
-| Maturity | Used in the field | Testnet prototype |
+| | Shared list | Pooled fund | [Building Blocks](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid) (WFP) | Evenhand |
+| --- | --- | --- | --- | --- |
+| Who can see a household's aid | Everyone who has the list | Whoever runs the fund | Members serving that person see the balance and what was used, [without personal details](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid) | No organization: they see that a coupon was used, not whose. The approver knows who is registered |
+| Who sets the rules | Agreement on paper | Whoever runs the fund | Full members, with [an equal say](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid) | Fixed in the contract |
+| Who can check payments | The organizations | Whoever runs the fund | Members of a [private, permissioned](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid) chain | Anyone, on public Stellar |
+| Maturity | Common practice | Common practice | [Around six million people supported](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid) | Testnet prototype |
+
+Building Blocks is proven at a scale we are nowhere near. What we add is a limit that holds without the organizations seeing each other's households.
 
 ## Known limitations
 
 - **Trust in the approver:** one account changes the list. It could add a household that doesn't exist, remove a real one or register one twice, and the system can't tell.
+- **Public data:** market, amount, time and number of coupons per payment. The market cashier sees the person; the relayer sees their IP. With few households, privacy is weak (the demo list has ~27).
 - **No logins:** the approval page opens only on the computer that runs the demo. The panel is open to anyone who can reach the web app; almost everything on it is public on chain anyway.
 - **Markets are fixed in the contract:** adding one means a new contract and new allowances.
-- **Public data:** market, amount, time and number of coupons per payment. The market cashier sees the person; the relayer sees their IP. With few households, privacy is weak (the demo list has ~27).
-- **Allowances expire:** if one organization's allowance runs out, all payments stop until it is renewed.
 - **One consortium per limit:** a second consortium in the same category isn't covered by the shared limit.
+- **Cryptography:** BN254 gives about 100 bits of security (circomlibjs warns about this); we use it because Stellar verifies BN254 natively. The trusted setup is a demo setup made on one machine. The contracts are not audited.
+
+<details>
+<summary>8 smaller ones</summary>
+
+- **Allowances expire:** if one organization's allowance runs out, all payments stop until it is renewed.
 - **Lost phone:** the household registers again; the approver removes the old registration right away and the new one counts from the next week. The approver has to know which registration was the household's. No recovery flow, on purpose.
 - **Markets need a Stellar account and a USDC trustline.** Roadmap: pay through a provider's W-addresses (Bell, Protocol 30).
 - **Short payment history:** the market page and the panel read payments from the chain and show the last ~14 hours. Older ones stay on chain; a longer history needs a database.
 - **Amounts are multiples of 10 USDC.** No conversion to local currency, no refunds.
 - **Week boundary:** a proof made just before the week changes is rejected; the phone makes a new one.
-- **Cryptography:** BN254 gives about 100 bits of security (circomlibjs warns about this); we use it because Stellar verifies BN254 natively. The trusted setup is a demo setup made on one machine. The contracts are not audited.
 - **Passkey is a local check:** it confirms the payment on the phone (fingerprint, face or screen lock); the relayer and contract don't verify it. Browsers don't allow passkeys on a bare IP address, so the option is hidden when a phone opens the demo by the laptop's IP.
 - **Demo shortcuts:** the household secret is in the browser's localStorage; the registry is a JSON file shared by the relayer and the registration script; the relayer runs on a laptop.
 
+</details>
+
 ## What is real and what is simulated
 
-- **Real on testnet:** the proofs, the on-chain verification, the Consortium contract, Circle testnet USDC, the split payments, the rejections.
+- **Real on testnet:** the proofs, the on-chain verification, the Consortium contract, Circle testnet USDC, the split payments, and the contract's rejections (it is asked before anything is sent, so they leave no transaction).
 - **Simulated:** the two organizations and the two markets are our own testnet accounts; the 25 other households are random entries with no phone behind them. You approve households yourself; nobody checks who they are.
 
 ## Roadmap
