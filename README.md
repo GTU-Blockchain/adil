@@ -187,4 +187,4 @@ GTU Blockchain: Uğur ([@ugurkrca](https://github.com/ugurkrca)), Nazan ([@Nazan
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except [`contracts/verifier/`](contracts/verifier/): it is adapted from Stellar's [soroban-examples](https://github.com/stellar/soroban-examples/tree/main/groth16_verifier) and stays under [Apache 2.0](contracts/verifier/LICENSE). Thanks to the Stellar Development Foundation for it.
