@@ -1,3 +1,5 @@
+// Adapted from stellar/soroban-examples (groth16_verifier/contracts/bn254_verifier), Apache 2.0, see ../LICENSE.
+// Changed by GTU Blockchain: soroban-sdk 30, one g1_msm instead of the vk_x loop.
 #![no_std]
 
 use soroban_sdk::{
