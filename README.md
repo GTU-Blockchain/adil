@@ -9,6 +9,10 @@ Aid organizations pay a household's aid **together, under one shared limit**, wi
 
 > Built for **Stellar Hacks: Full Orbit**. Working prototype on Stellar **testnet** with Circle testnet USDC.
 
+| Approve | Paid | Limit reached | Organizations' panel |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/assets/screen-approve.png" width="190" alt="Approval page: a waiting code, 4 coupons a week and an Approve button"> | <img src="docs/assets/screen-paid.png" width="190" alt="Phone: paid 30 USDC, 18 from Harbor Aid and 12 from Lantern Relief"> | <img src="docs/assets/screen-limit.png" width="190" alt="Phone: 0 of 4 coupons left, no proof can be made for a fifth"> | <img src="docs/assets/screen-panel.png" width="190" alt="Panel: what each organization paid and what the contract may still pull"> |
+
 ## Problem
 
 When several organizations help the same families, they need a shared limit so one household doesn't collect the same support twice while another gets nothing. Today that means sharing beneficiary lists, which exposes vulnerable people, or pooling money into one institution, which few donors accept. The UN World Food Programme's Building Blocks network shows how much this matters: it reports the prevention of aid overlap [estimated at US$270 million in Ukraine up to 2025](https://www.uninnovation.network/blog/how-the-building-blocks-blockchain-network-is-transforming-humanitarian-aid). Building Blocks does it on a private, permissioned chain.
