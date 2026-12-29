@@ -92,4 +92,4 @@ Source of truth for the design. If you decide an `[Open]` item, update this file
 | Fee charged | 0.036 XLM | 0.103 XLM |
 | of which rent | 0.033 XLM | 0.100 XLM |
 
-The proof check costs the same for any coupon count (one `g1_msm`, one pairing). Almost all of the fee is rent for keeping each nullifier in persistent storage at the maximum TTL, about 0.033 XLM per coupon. The relayer pays it. Shorter nullifier TTL (a few weeks past the period) would cut this; we keep max TTL because an expired nullifier could be spent again.
+The proof check costs the same for any coupon count (one `g1_msm`, one pairing). Almost all of the fee is rent for keeping each nullifier in persistent storage at the maximum TTL, about 0.033 XLM per coupon that day. The rent price moves with the network: on 28 and 29 Dec we paid 0.047 to 0.054 XLM per coupon in total. The relayer pays it. Shorter nullifier TTL (a few weeks past the period) would cut this; we keep max TTL because an expired nullifier could be spent again.

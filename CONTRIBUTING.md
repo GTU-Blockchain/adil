@@ -4,8 +4,8 @@ Setup and who owns what: [docs/TEAM.md](docs/TEAM.md). Design: [docs/TECHNICAL.m
 
 ## Claiming a task
 
-1. Pick an unchecked item in [docs/TODO.md](docs/TODO.md).
-2. Write your name next to it; check the box when your PR merges.
+1. Pick an open [issue](https://github.com/GTU-Blockchain/evenhand/issues), or open one.
+2. Assign it to yourself and link it in your PR (`Closes #12`).
 
 ## Branches, commits and pull requests
 

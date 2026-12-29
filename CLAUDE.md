@@ -18,7 +18,7 @@ contracts/  Rust Soroban workspace: verifier (from soroban-examples bn254_verifi
 relayer/    Node + TypeScript (Hono). Submits txs and pays fees; its secret key lives only here
 web/        React + Vite: household phone screen and market screen
 scripts/    Registration (Merkle tree), deploy, demo setup
-docs/       TECHNICAL.md, TEAM.md, TODO.md, relayer-api.md
+docs/       TECHNICAL.md, TEAM.md, relayer-api.md
 ```
 
 ## Never do
